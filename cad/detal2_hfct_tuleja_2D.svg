@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" width="1440" height="860" font-family="Consolas, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="dArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.8 L 9.5 5 L 0 8.2 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="gArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.8 L 9.5 5 L 0 8.2 z" fill="#059669"/>
+    </marker>
+    <marker id="lArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.8 L 9.5 5 L 0 8.2 z" fill="#334155"/>
+    </marker>
+    <pattern id="hatchAl" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#64748B" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatchPeek2" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#0284C7" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="hatchSteel" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+
+  <!-- Arkusz rysunkowy ISO -->
+  <rect x="0" y="0" width="1440" height="860" fill="#FFFFFF"/>
+  <rect x="16" y="16" width="1408" height="828" fill="none" stroke="#0F172A" stroke-width="2.2"/>
+  <rect x="22" y="22" width="1396" height="816" fill="none" stroke="#64748B" stroke-width="0.8"/>
+
+  <!-- Tytul gorny arkusza -->
+  <rect x="22" y="22" width="1396" height="46" fill="#F1F5F9" stroke="#64748B" stroke-width="0.8"/>
+  <text x="40" y="51" font-size="17" font-weight="700" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif">
+    RYSUNEK CAD #2 (ASM-02): Sonda Tekbox TBCP2 (&#216;32 mm) w pancernej kasecie IP67 z tulej&#261; PEEK
+  </text>
+  <text x="1398" y="50" text-anchor="end" font-size="13" font-weight="700" fill="#1D4ED8" font-family="Segoe UI, Arial, sans-serif">
+    Wszystkie wymiary w [mm]
+  </text>
+
+  <!-- Linie podzialu arkusza -->
+  <line x1="740" y1="68" x2="740" y2="838" stroke="#CBD5E1" stroke-width="1.2"/>
+  <line x1="22" y1="468" x2="1418" y2="468" stroke="#CBD5E1" stroke-width="1.2"/>
+
+  <!-- ========================================================================================= -->
+  <!-- RZUT 1 (LEWY GORNY): WIDOK CZOLOWY ZLOZENIA W SKALI 2.0 : 1 (1 mm = 2.0 px)               -->
+  <!-- Baza montazowa polki ostoi Y = 0 -> y = 412.                                              -->
+  <!-- Os kabla CH1 na wysokosci Y = 86,0 mm (40 stolik + 46 rdzen) -> cy = 412 - 172 = 240!     -->
+  <!-- Srodek symetrii X = 0 -> cx = 320.                                                        -->
+  <!-- ========================================================================================= -->
+  <text x="40" y="94" font-size="13.5" font-weight="700" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif">
+    1. WIDOK CZO&#321;OWY Z&#321;O&#379;ENIA (Tekbox TBCP2 &#216;73/&#216;32 w kasecie Al &#216;96 + os&#322;ona U 316L)
+  </text>
+
+  <!-- Polka wspornika ostoi EZT na dole (y = 412..430) -->
+  <rect x="130" y="412" width="380" height="18" fill="#E2E8F0" stroke="#0F172A" stroke-width="2"/>
+  <text x="320" y="447" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">
+    P&#243;&#322;ka wspornika ostoi EZT (przenosi 100% masy ~0,80 kg &#8212; zero nacisku na izolacj&#281; kabla WN!)
+  </text>
+
+  <!-- CZESC 2.3: Stolik giety Omega 316L (szer. 110 mm = 220 px -> x=210..430, wys. 40 mm = 80 px -> y=332..412, gr. 4 mm = 8 px) -->
+  <path d="M 210 412 L 264 412 L 264 340 L 376 340 L 376 412 L 430 412 L 430 404 L 384 404 L 384 332 L 256 332 L 256 404 L 210 404 Z"
+        fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+
+  <!-- CZESC 2.4: Zewnetrzna Oslona Przeciwtluczniowa U 316L (szer. zewn. 136 mm = 272 px -> x=184..456, wys. 144 mm = 288 px -> y=124..412) -->
+  <path d="M 184 404 L 252 404 L 252 398 L 190 398 L 190 130 L 450 130 L 450 398 L 388 398 L 388 404 L 456 404 L 456 124 L 184 124 Z"
+        fill="#DBEAFE" fill-opacity="0.65" stroke="#1E40AF" stroke-width="2"/>
+
+  <!-- Wspolne sruby 2x M8 Nord-Lock w rozstawie 80 mm (X = +-40 mm -> x = 240 i x = 400) -->
+  <rect x="235" y="392" width="10" height="44" fill="#1D4ED8"/>
+  <rect x="395" y="392" width="10" height="44" fill="#1D4ED8"/>
+
+  <!-- CZESC 2.1: Pancerna Kaseta Al IP67 (pierscien zewn. fi 96 -> R=96 px wokol (320,240), stopa dolna szer. 64 -> x=256..384 do y=332) -->
+  <!-- Uszy boczne skrecane 2x M6: szer. 120 mm = 240 px -> x=200..440, wys. 26 mm = 52 px -> y=214..266 -->
+  <rect x="256" y="305" width="128" height="27" fill="#F8FAFC" stroke="#0F172A" stroke-width="2"/>
+  <circle cx="320" cy="240" r="96" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+  <rect x="200" y="214" width="240" height="52" rx="4" fill="#F1F5F9" stroke="#0F172A" stroke-width="2"/>
+  <circle cx="320" cy="240" r="88" fill="#F8FAFC" stroke="none"/>
+
+  <!-- Sruby M6 mocujace Kasete do polki Omega (rozstaw 40 mm -> x = 280 i x = 360) -->
+  <rect x="276" y="320" width="8" height="24" fill="#059669"/>
+  <rect x="356" y="320" width="8" height="24" fill="#059669"/>
+
+  <!-- Sonda COTS Tekbox TBCP2 wewnatrz kasety: zewn. fi 73,0 mm -> R = 73 px (przerywany zielony obrys!) -->
+  <circle cx="320" cy="240" r="73" fill="#ECFDF5" stroke="#059669" stroke-width="2" stroke-dasharray="6 3"/>
+
+  <!-- Pozioma plaszczyzna podzialu z uszczelka EPDM (ochrona przed pylem hamulcowym i woda IP67!) -->
+  <line x1="200" y1="240" x2="440" y2="240" stroke="#D97706" stroke-width="3"/>
+
+  <!-- 2 sruby zaciskowe imbusowe M6 + Nord-Lock w uszach bocznych (rozstaw 102 mm -> x = 218 i x = 422) -->
+  <line x1="218" y1="206" x2="218" y2="274" stroke="#B45309" stroke-width="3.2"/>
+  <rect x="212" y="206" width="12" height="8" fill="#B45309"/>
+  <line x1="422" y1="206" x2="422" y2="274" stroke="#B45309" stroke-width="3.2"/>
+  <rect x="416" y="206" width="12" height="8" fill="#B45309"/>
+
+  <!-- Zlacze zakrecane N-female / TNC u dolu pod oslona (chronione przed kamieniami!) -->
+  <circle cx="242" cy="306" r="15" fill="#CBD5E1" stroke="#0F172A" stroke-width="1.8"/>
+  <circle cx="242" cy="306" r="6.5" fill="#475569"/>
+  <text x="242" y="330" text-anchor="middle" font-size="9" font-weight="700" fill="#1E3A8A">Z&#322;&#261;cze N</text>
+
+  <!-- Zarys otworu czolowego oslony fi 50,0 mm (R = 50 px, przerywany czerwony = brak styku z kablem!) -->
+  <circle cx="320" cy="240" r="50" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+
+  <!-- CZESC 2.2: Kolnierz tulei PEEK fi 42,0 mm (R = 42 px) + apertura Tekbox TBCP2 fi 32,0 mm (R = 32 px!) -->
+  <circle cx="320" cy="240" r="42" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.2"/>
+  <circle cx="320" cy="240" r="32" fill="none" stroke="#0F172A" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <line x1="278" y1="240" x2="362" y2="240" stroke="#0284C7" stroke-width="1.8"/>
+
+  <!-- Wkladka EPDM (fi 22 -> R = 22 px) + przewod ekranu/PE CH1 (fi 18 -> R = 18 px) -->
+  <circle cx="320" cy="240" r="22" fill="#475569" stroke="#0F172A" stroke-width="1.4"/>
+  <circle cx="320" cy="240" r="18" fill="#0F172A" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text x="320" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">CH1</text>
+
+  <!-- Os pionowa symetrii -->
+  <line x1="320" y1="114" x2="320" y2="424" stroke="#DC2626" stroke-width="1" stroke-dasharray="12 4 3 4"/>
+
+  <!-- WYMIARY NA RZUCIE 1 -->
+  <line x1="184" y1="104" x2="184" y2="124" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="456" y1="104" x2="456" y2="124" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="184" y1="110" x2="456" y2="110" stroke="#1D4ED8" stroke-width="1.4" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="320" y="105" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">Os&#322;ona U: 136,0 (Kaseta &#216;96 / Tekbox &#216;73 / Okno &#216;32,0)</text>
+
+  <!-- Wysokosc calkowita oslony 144,0 po lewej -->
+  <line x1="128" y1="124" x2="184" y2="124" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="128" y1="412" x2="184" y2="412" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="138" y1="124" x2="138" y2="412" stroke="#1D4ED8" stroke-width="1.4" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="132" y="272" text-anchor="end" font-size="11.5" font-weight="700" fill="#1D4ED8">144,0</text>
+  <text x="132" y="286" text-anchor="end" font-size="9.5" fill="#475569">(os&#322;ona)</text>
+
+  <!-- Wysokosc osi kabla 86,0 mm (40,0 Omega + 46,0 HFCT) po prawej -->
+  <line x1="440" y1="240" x2="536" y2="240" stroke="#059669" stroke-width="1.1"/>
+  <line x1="384" y1="332" x2="492" y2="332" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="456" y1="412" x2="536" y2="412" stroke="#059669" stroke-width="1.1"/>
+
+  <line x1="484" y1="332" x2="484" y2="412" stroke="#1D4ED8" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="479" y="376" text-anchor="end" font-size="10.5" font-weight="700" fill="#1D4ED8">40,0</text>
+
+  <line x1="484" y1="240" x2="484" y2="332" stroke="#1D4ED8" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="479" y="290" text-anchor="end" font-size="10.5" font-weight="700" fill="#1D4ED8">46,0</text>
+
+  <line x1="526" y1="240" x2="526" y2="412" stroke="#059669" stroke-width="1.6" marker-start="url(#gArr)" marker-end="url(#gArr)"/>
+  <text x="533" y="324" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">86,0</text>
+  <text x="533" y="338" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">(o&#347; CH1!)</text>
+
+  <!-- Opisy podzespolow po prawej na rzucie 1 -->
+  <line x1="556" y1="150" x2="456" y2="150" stroke="#334155" stroke-width="1" marker-end="url(#lArr)"/>
+  <text x="562" y="148" font-size="10.5" font-weight="700" fill="#1E40AF">2.4 Os&#322;ona U 316L (g=3)</text>
+  <text x="562" y="162" font-size="9.5" fill="#475569">otw&#243;r czo&#322;owy &#216;50 mm</text>
+
+  <line x1="556" y1="202" x2="386" y2="208" stroke="#334155" stroke-width="1" marker-end="url(#lArr)"/>
+  <text x="562" y="200" font-size="10.5" font-weight="700" fill="#059669">Tekbox TBCP2-1M100</text>
+  <text x="562" y="214" font-size="9.5" fill="#475569">&#216;73 / &#216;32&#215;20 (do 400 A)</text>
+
+  <line x1="556" y1="256" x2="432" y2="236" stroke="#334155" stroke-width="1" marker-end="url(#lArr)"/>
+  <text x="562" y="254" font-size="10.5" font-weight="700" fill="#B45309">2.1 Kaseta Al IP67 (2&#215;M6)</text>
+  <text x="562" y="268" font-size="9.5" fill="#475569">+ Tuleja PEEK &#216;32/&#216;42</text>
+
+  <line x1="556" y1="392" x2="430" y2="404" stroke="#334155" stroke-width="1" marker-end="url(#lArr)"/>
+  <text x="562" y="390" font-size="10.5" font-weight="700" fill="#0F172A">2.3 Stolik Omega (g=4)</text>
+  <text x="562" y="404" font-size="9.5" fill="#1D4ED8">wsp&#243;lne 2&#215;M8 (rozst. 80)</text>
+
+  <!-- ========================================================================================= -->
+  <!-- RZUT 2 (PRAWY GORNY): PRZEKROJ OSIOWY B-B (TEKBOX TBCP2 W KASECIE IP67!) + WARIANT CH2    -->
+  <!-- Skala przekroju: 1 mm = 2.8 px. Srodek w (950, 260).                                      -->
+  <!-- ========================================================================================= -->
+  <text x="758" y="94" font-size="13.5" font-weight="700" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif">
+    2. PRZEKR&#211;J B-B (Tekbox TBCP2 &#216;73&#215;20 wewn&#261;trz kasety &#216;96&#215;38) + Wariant CH2
+  </text>
+
+  <!-- Os pozioma kabla y = 260 -->
+  <line x1="765" y1="260" x2="1132" y2="260" stroke="#DC2626" stroke-width="1.1" stroke-dasharray="14 4 3 4"/>
+
+  <!-- Zewnetrzna oslona 316L w przekroju B-B (gl. 64 mm -> x=860..1040) + scianka czolowa z otworem fi 50 mm (R=70px -> y=190..330) -->
+  <path d="M 860 122 L 1040 122 L 1040 131 L 869 131 L 869 190 L 860 190 Z"
+        fill="url(#hatchSteel)" stroke="#1E40AF" stroke-width="2"/>
+  <rect x="860" y="330" width="9" height="76" fill="url(#hatchSteel)" stroke="#1E40AF" stroke-width="2"/>
+
+  <!-- Przekroj Kasety Al IP67 (gr. 38 mm -> x = 897..1003, otwor fi 32 -> R=16*2.8=45 px -> y=215..305) -->
+  <rect x="897" y="144" width="106" height="71" fill="url(#hatchAl)" stroke="#0F172A" stroke-width="2"/>
+  <rect x="897" y="305" width="106" height="71" fill="url(#hatchAl)" stroke="#0F172A" stroke-width="2"/>
+
+  <!-- Sonda COTS Tekbox TBCP2 zamknieta w gniezdzie wewnatrz kasety (gr. 20 mm -> x = 922..978, fi 73/fi 32) -->
+  <rect x="922" y="162" width="56" height="53" rx="2" fill="#A7F3D0" stroke="#059669" stroke-width="1.8"/>
+  <rect x="922" y="305" width="56" height="53" rx="2" fill="#A7F3D0" stroke="#059669" stroke-width="1.8"/>
+  <text x="950" y="185" text-anchor="middle" font-size="8.5" font-weight="700" fill="#065F46">TBCP2</text>
+  <text x="950" y="196" text-anchor="middle" font-size="8" fill="#065F46">(20 mm)</text>
+
+  <!-- Przekroj tulei PEEK z kolnierzami (dl. 46 mm -> x=886..1014, fi 32/fi 42 -> kolnierz R=59px: y=201..319) -->
+  <path d="M 886 201 L 897 201 L 897 215 L 1003 215 L 1003 201 L 1014 201 L 1014 230 L 886 230 Z"
+        fill="url(#hatchPeek2)" stroke="#0284C7" stroke-width="2"/>
+  <path d="M 886 290 L 1014 290 L 1014 319 L 1003 319 L 1003 305 L 897 305 L 897 319 L 886 319 Z"
+        fill="url(#hatchPeek2)" stroke="#0284C7" stroke-width="2"/>
+
+  <!-- Wkladka EPDM + Kabel ekranu/PE CH1 (fi 18,0 -> y = 235..285) -->
+  <rect x="884" y="230" width="132" height="5" fill="#475569"/>
+  <rect x="884" y="285" width="132" height="5" fill="#475569"/>
+  <rect x="782" y="235" width="320" height="50" fill="#1E293B" stroke="#0F172A" stroke-width="1.8"/>
+  <text x="952" y="264" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">Przew&#243;d ekran&#243;w / PE CH1 (&#216;18,0)</text>
+
+  <!-- Strzalka tlucznia z lewej + adnotacja BRAK ZWARTEGO ZWOJU -->
+  <text x="815" y="156" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">T&#322;ucze&#324; /</text>
+  <text x="815" y="169" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">woda IP67</text>
+  <line x1="782" y1="176" x2="854" y2="176" stroke="#DC2626" stroke-width="1.6" marker-end="url(#lArr)"/>
+
+  <circle cx="865" cy="196" r="9" fill="none" stroke="#DC2626" stroke-width="1.6"/>
+  <text x="815" y="213" text-anchor="middle" font-size="9.5" font-weight="700" fill="#059669">Luz &#216;50/&#216;42:</text>
+  <text x="815" y="225" text-anchor="middle" font-size="9" font-weight="700" fill="#059669">0 zwartego zwoju!</text>
+
+  <!-- Wymiary osiowe: Kaseta 38,0 (wewn. Tekbox 20,0) / Tuleja PEEK 46,0 / Oslona + Omega 64,0 -->
+  <line x1="897" y1="376" x2="897" y2="398" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="1003" y1="376" x2="1003" y2="398" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="897" y1="392" x2="1003" y2="392" stroke="#1D4ED8" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="950" y="388" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">Kaseta: 38,0 (Tekbox: 20,0)</text>
+
+  <line x1="886" y1="319" x2="886" y2="422" stroke="#0284C7" stroke-width="1"/>
+  <line x1="1014" y1="319" x2="1014" y2="422" stroke="#0284C7" stroke-width="1"/>
+  <line x1="886" y1="416" x2="1014" y2="416" stroke="#0284C7" stroke-width="1.4" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="950" y="430" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284C7">Tuleja PEEK &#216;32: 46,0 (2&#215;4,0 &#216;42)</text>
+
+  <line x1="860" y1="102" x2="860" y2="122" stroke="#1E40AF" stroke-width="1"/>
+  <line x1="1040" y1="102" x2="1040" y2="122" stroke="#1E40AF" stroke-width="1"/>
+  <line x1="860" y1="108" x2="1040" y2="108" stroke="#1E40AF" stroke-width="1.4" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="950" y="103" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E40AF">G&#322;&#281;boko&#347;&#263; os&#322;ony i stolika: 64,0</text>
+
+  <text x="950" y="452" text-anchor="middle" font-size="10" font-weight="700" fill="#059669">
+    Tuleja PEEK &#216;32 izoluje kaset&#281; od kabla &#8594; 0 ZWARTEGO ZWOJU!
+  </text>
+
+  <!-- Boks obok po prawej: Wariant wkladki CH2 na tasmie bonding 25 x 4 mm (pod okno fi 32 mm!) -->
+  <rect x="1146" y="112" width="258" height="336" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="1275" y="135" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Wariant CH2 (okno &#216;32 mm)</text>
+  <text x="1275" y="151" text-anchor="middle" font-size="10" fill="#475569">Plecionka Cu 25&#215;4 mm (100 mm&#178;)</text>
+
+  <circle cx="1275" cy="242" r="58" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+  <line x1="1202" y1="242" x2="1228" y2="242" stroke="#D97706" stroke-width="3.2"/>
+  <line x1="1322" y1="242" x2="1348" y2="242" stroke="#D97706" stroke-width="3.2"/>
+  <text x="1275" y="318" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">Szczelina TBCP2 + O-ring (poziomo)</text>
+
+  <!-- Gniazdo prostokatne 26 x 5,5 mm ustawione PIONOWO (przekatna 25x4 = 25,3 mm < fi 32 mm!) -->
+  <rect x="1266" y="196" width="18" height="92" rx="2" fill="#D97706" stroke="#78350F" stroke-width="1.6"/>
+  <text x="1275" y="344" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">Slot w PEEK &#216;32: 26,0 &#215; 5,5 mm</text>
+  <text x="1275" y="362" text-anchor="middle" font-size="10" fill="#334155">Plecionka Cu 25&#215;4 pod k&#261;tem 90&#176;</text>
+  <text x="1275" y="381" text-anchor="middle" font-size="10" fill="#059669" font-weight="700">Przek&#261;tna 25,3 mm &lt; &#216;32,0 mm!</text>
+  <text x="1275" y="400" text-anchor="middle" font-size="9.5" fill="#64748B">Pasuje pod EZT, Metro i Tramwaj</text>
+  <text x="1275" y="416" text-anchor="middle" font-size="9.5" fill="#64748B">(brak dryftu Z_T(f) od szczelin)</text>
+
+  <!-- ========================================================================================= -->
+  <!-- RZUT 3 (LEWY DOLNY): 2 DETALE BLACHARSKIE 316L (2.3 STOLIK OMEGA + 2.4 OSLONA U)          -->
+  <!-- ========================================================================================= -->
+  <text x="40" y="496" font-size="13.5" font-weight="700" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif">
+    3. ELEMENTY GI&#280;TE AISI 316L (oba wyci&#261;gane Extrude na g&#322;&#281;boko&#347;&#263; 64,0 mm i skr&#281;cane tymi samymi 2&#215;M8!)
+  </text>
+
+  <!-- 3A (LEWA POLOWA RZUTU 3): Czesc 2.3 Stolik Omega (110 x 40 mm, g = 4 mm) -->
+  <rect x="38" y="512" width="332" height="312" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="204" y="534" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">Cz&#281;&#347;&#263; 2.3: Wspornik_Omega_316L (g = 4,0)</text>
+
+  <path d="M 84 672 L 138 672 L 138 593 L 270 593 L 270 672 L 324 672 L 324 663 L 279 663 L 279 584 L 129 584 L 129 663 L 84 663 Z"
+        fill="url(#hatchAl)" stroke="#0F172A" stroke-width="2"/>
+
+  <line x1="116" y1="648" x2="116" y2="688" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="5 2"/>
+  <line x1="292" y1="648" x2="292" y2="688" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="5 2"/>
+  <line x1="160" y1="570" x2="160" y2="606" stroke="#059669" stroke-width="1.4" stroke-dasharray="5 2"/>
+  <line x1="248" y1="570" x2="248" y2="606" stroke="#059669" stroke-width="1.4" stroke-dasharray="5 2"/>
+
+  <line x1="160" y1="564" x2="248" y2="564" stroke="#059669" stroke-width="1.3" marker-start="url(#gArr)" marker-end="url(#gArr)"/>
+  <text x="204" y="558" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">40,0 (2&#215;&#216;6,6 pod M6, p&#243;&#322;ka 64,0)</text>
+
+  <line x1="324" y1="584" x2="356" y2="584" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="324" y1="672" x2="356" y2="672" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="348" y1="584" x2="348" y2="672" stroke="#1D4ED8" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="343" y="632" text-anchor="end" font-size="10.5" font-weight="700" fill="#1D4ED8">40,0</text>
+
+  <line x1="116" y1="688" x2="116" y2="708" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="292" y1="688" x2="292" y2="708" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="116" y1="702" x2="292" y2="702" stroke="#1D4ED8" stroke-width="1.4" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="204" y="698" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">80,0 (2&#215;&#216;9,0 pod M8)</text>
+
+  <line x1="84" y1="672" x2="84" y2="736" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="324" y1="672" x2="324" y2="736" stroke="#1D4ED8" stroke-width="1"/>
+  <line x1="84" y1="730" x2="324" y2="730" stroke="#1D4ED8" stroke-width="1.4" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="204" y="746" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">110,0 szeroko&#347;&#263; ca&#322;kowita</text>
+
+  <text x="204" y="775" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Wyci&#261;gnij (Extrude): 64,0 mm</text>
+  <text x="204" y="793" text-anchor="middle" font-size="9.5" fill="#475569">Otwory w po&#322;owie g&#322;&#281;boko&#347;ci (32,0 mm)</text>
+  <text x="204" y="811" text-anchor="middle" font-size="9.5" fill="#059669" font-weight="700">Pasuje 1:1 do p&#243;&#322;ki w Podwozie_EZT_TC1!</text>
+
+  <!-- 3B (PRAWA POLOWA RZUTU 3): Czesc 2.4 Oslona Przeciwtluczniowa 316L (136 x 140 mm, g = 3 mm) -->
+  <rect x="386" y="512" width="336" height="312" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="554" y="534" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">Cz&#281;&#347;&#263; 2.4: Oslona_316L (kaptur U, g = 3,0)</text>
+
+  <path d="M 444 712 L 496 712 L 496 705 L 451 705 L 451 567 L 657 567 L 657 705 L 612 705 L 612 712 L 664 712 L 664 560 L 444 560 Z"
+        fill="#DBEAFE" stroke="#1E40AF" stroke-width="2"/>
+
+  <circle cx="554" cy="634" r="29" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4 2"/>
+  <text x="554" y="632" text-anchor="middle" font-size="9.5" font-weight="700" fill="#DC2626">Otw&#243;r &#216;50,0</text>
+  <text x="554" y="644" text-anchor="middle" font-size="8.5" fill="#DC2626">(w &#347;ciance czo&#322;.)</text>
+
+  <line x1="478" y1="694" x2="478" y2="726" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="5 2"/>
+  <line x1="630" y1="694" x2="630" y2="726" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="5 2"/>
+
+  <line x1="478" y1="724" x2="630" y2="724" stroke="#1D4ED8" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="554" y="738" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">80,0 (2&#215;&#216;9,0 na stopkach 36 mm)</text>
+
+  <line x1="444" y1="548" x2="664" y2="548" stroke="#1E40AF" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="554" y="544" text-anchor="middle" font-size="10" font-weight="700" fill="#1E40AF">136,0 zewn. / 130,0 wewn.</text>
+
+  <line x1="664" y1="560" x2="696" y2="560" stroke="#1E40AF" stroke-width="1"/>
+  <line x1="664" y1="712" x2="696" y2="712" stroke="#1E40AF" stroke-width="1"/>
+  <line x1="688" y1="560" x2="688" y2="712" stroke="#1E40AF" stroke-width="1.3" marker-start="url(#dArr)" marker-end="url(#dArr)"/>
+  <text x="683" y="640" text-anchor="end" font-size="10.5" font-weight="700" fill="#1E40AF">140,0</text>
+
+  <text x="554" y="762" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Siada NA stopkach 4 mm Omega (razem 144,0)</text>
+  <text x="554" y="780" text-anchor="middle" font-size="9.5" fill="#475569">O&#347; otworu &#216;50: 82,0 mm od spodu os&#322;ony</text>
+  <text x="554" y="798" text-anchor="middle" font-size="9.5" fill="#1E40AF" font-weight="700">W Z&#322;o&#380;eniu ustaw Przezroczysto&#347;&#263; 70%!</text>
+
+  <!-- ========================================================================================= -->
+  <!-- RZUT 4 (PRAWY DOLNY): INSTRUKCJA KROK PO KROKU DO SOLIDWORKS + TABLICZKA RYSUNKOWA        -->
+  <!-- ========================================================================================= -->
+  <text x="758" y="496" font-size="13.5" font-weight="700" fill="#0F172A" font-family="Segoe UI, Arial, sans-serif">
+    4. SZYBKA KOLEJNO&#346;&#262; W SOLIDWORKS POD TEKBOX TBCP2 (&#216;32 mm)
+  </text>
+
+  <rect x="758" y="510" width="644" height="222" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+
+  <text x="772" y="531" font-size="11" font-weight="700" fill="#B45309">1) Kaseta_HFCT_IP67.SLDPRT (+ opcj. kr&#261;&#380;ek Tekbox &#216;73/&#216;32&#215;20 w &#347;rodku):</text>
+  <text x="772" y="547" font-size="10" fill="#334155">&#8226; 1 szkic: tarcza &#216;96 + otw&#243;r &#216;32,0 + uszy 120&#215;26 + stopa dolna szer. 64 (d&#243;&#322; 46,0 mm pod osi&#261;) &#8594; Extrude 38,0 mm.</text>
+  <text x="772" y="562" font-size="10" fill="#334155">&#8226; Otwory: 2&#215;&#216;6,6 pionowo w uszach (rozstaw 102) + 2&#215;M6 od spodu (rozstaw 40) + gniazdo N &#216;16&#215;16 u do&#322;u (+ opcj. Split Y=0).</text>
+
+  <text x="772" y="585" font-size="11" font-weight="700" fill="#0284C7">2) Tuleja_PEEK.SLDPRT (4 min &#8212; dopasowana do okna &#216;32,0 mm Tekboxa!):</text>
+  <text x="772" y="601" font-size="10" fill="#334155">&#8226; Obr&#243;t (Revolve) profilu H: tuleja &#216;32,0&#215;46,0 mm z dwoma ko&#322;nierzami &#216;42,0&#215;4,0 mm na ko&#324;cach i otworem wewn. &#216;18,0 mm.</text>
+
+  <text x="772" y="624" font-size="11" font-weight="700" fill="#059669">3) Wspornik_Omega_316L.SLDPRT (5 min):</text>
+  <text x="772" y="640" font-size="10" fill="#334155">&#8226; Profil gi&#281;ty &quot;Omega&quot; gr. 4,0 mm (szer. 110, p&#243;&#322;ka g&#243;rna 64, wys. zewn. 40,0 mm) &#8594; Extrude 64,0 mm &#8594; 2&#215;&#216;9 (80) i 2&#215;&#216;6,6 (40).</text>
+
+  <text x="772" y="663" font-size="11" font-weight="700" fill="#1E40AF">4) Oslona_316L.SLDPRT (5 min &#8212; zewn&#281;trzny pancerz przeciwt&#322;uczniowy):</text>
+  <text x="772" y="679" font-size="10" fill="#334155">&#8226; Kaptur &quot;U&quot; gr. 3,0 mm (szer. zewn. 136, wys. 140,0 mm, dolne stopki 36 mm do &#347;rodka) &#8594; Extrude 64,0 mm &#8594; 2&#215;&#216;9 (rozstaw 80).</text>
+  <text x="772" y="694" font-size="10" fill="#334155">&#8226; Przednia &#347;cianka gr. 3,0 mm z wyci&#281;ciem &#216;50,0 mm (lub U-slot 50 mm od do&#322;u) na wysoko&#347;ci 82,0 mm od spodu os&#322;ony.</text>
+  <text x="772" y="712" font-size="10" font-weight="700" fill="#059669">&#8226; W Z&#322;o&#380;eniu ustaw przezroczysto&#347;&#263; Oslona_316L (i opcj. g&#243;rnej po&#322;&#243;wki Kasety) &#8212; wida&#263; Tekboxa &#216;73 i tulej&#281; PEEK &#216;32!</text>
+
+  <!-- TABLICZKA RYSUNKOWA ISO -->
+  <rect x="758" y="744" width="660" height="94" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.6"/>
+  <line x1="758" y1="775" x2="1418" y2="775" stroke="#475569" stroke-width="1"/>
+  <line x1="758" y1="806" x2="1418" y2="806" stroke="#475569" stroke-width="1"/>
+  <line x1="1032" y1="744" x2="1032" y2="838" stroke="#475569" stroke-width="1"/>
+  <line x1="1252" y1="744" x2="1252" y2="838" stroke="#475569" stroke-width="1"/>
+
+  <text x="770" y="764" font-size="11" font-weight="700" fill="#0F172A">PROJEKT: Railway EMC Fingerprint</text>
+  <text x="1044" y="764" font-size="11" font-weight="700" fill="#0F172A">SENSOR: Tekbox TBCP2 (&#216;32 mm)</text>
+  <text x="1264" y="764" font-size="11" font-weight="700" fill="#1D4ED8">AUTOR: Adam (CAD)</text>
+
+  <text x="770" y="795" font-size="10.5" fill="#334155">MATERIA&#321;: Al + PEEK + EPDM + 316L</text>
+  <text x="1044" y="795" font-size="10.5" fill="#334155">TOLERANCJE: ISO 2768-mK</text>
+  <text x="1264" y="795" font-size="10.5" fill="#334155">NORMA: IEC 61373 Kat. 1B</text>
+
+  <text x="770" y="826" font-size="10.5" font-weight="700" fill="#059669">CEL: Zabudowa IP67 dla TBCP2 + 0 zwartego zwoju</text>
+  <text x="1264" y="826" text-anchor="start" font-size="10.5" font-weight="700" fill="#0F172A">ARKUSZ: 2 / 2 (REV C)</text>
+</svg>

@@ -1,0 +1,321 @@
+Option Explicit
+
+' ==========================================================================================
+' MAKRO SOLIDWORKS (.swb): Wycinek podwozia EZT + podwieszona skrzynia przeksztaltnika TC1
+' Projekt: Railway EMC Fingerprint (Mehaton AGH / EC Engineering)
+'
+' JAK URUCHOMIC W 1 KLIKNIECIU:
+'   1. W SolidWorks otworz pusta Czesc: Plik -> Nowy -> Czesc (Part)
+'   2. Kliknij: Narzedzia -> Makro -> Uruchom... (Tools -> Macro -> Run...)
+'   3. W oknie wyboru pliku ustaw filtr na "SW VBA Macros (*.swp, *.swb)" (lub *.swb)
+'      i wybierz ten plik: Buduj_Podwozie_TC1.swb -> model zbuduje sie sam w 2 sekundy!
+'   (Alternatywnie: Narzedzia -> Makro -> Nowe..., wklej Makro_Podwozie_TC1.bas i kliknij F5)
+' ==========================================================================================
+
+Dim swApp As Object
+Dim swModel As Object
+Dim swSkMgr As Object
+Dim swFeatMgr As Object
+
+Dim planeFront As Object ' XY (Z=0, normal +Z)
+Dim planeTop As Object   ' XZ (Y=0, normal +Y)
+Dim planeRight As Object ' YZ (X=0, normal +X)
+
+Const swEndCondBlind As Long = 0
+Const swStartSketchPlane As Long = 0
+Const swRefPlaneDist As Long = 8
+
+Sub main()
+    Set swApp = Application.SldWorks
+    Set swModel = swApp.ActiveDoc
+
+    If swModel Is Nothing Then
+        Dim defTpl As String
+        defTpl = swApp.GetUserPreferenceStringValue(8)
+        If Len(defTpl) > 0 Then
+            Set swModel = swApp.NewDocument(defTpl, 0, 0, 0)
+        End If
+    ElseIf swModel.GetType <> 1 Then
+        Dim defTpl2 As String
+        defTpl2 = swApp.GetUserPreferenceStringValue(8)
+        If Len(defTpl2) > 0 Then
+            Set swModel = swApp.NewDocument(defTpl2, 0, 0, 0)
+        End If
+    End If
+
+    If swModel Is Nothing Then
+        MsgBox "Najpierw otworz nowa pusta Czesc (Plik -> Nowy -> Czesc) i uruchom makro ponownie.", vbExclamation
+        Exit Sub
+    End If
+
+    Set swSkMgr = swModel.SketchManager
+    Set swFeatMgr = swModel.FeatureManager
+
+    If Not FindBasePlanes() Then
+        MsgBox "Nie znaleziono 3 bazowych plaszczyzn odniesienia w Czesci.", vbCritical
+        Exit Sub
+    End If
+
+    swModel.ClearSelection2 True
+    swSkMgr.DisplayWhenAdded = False
+
+    Dim f As Object
+    Dim i As Integer
+
+    ' 1. OSTOJA PODWOZIA WAGONU EZT (ciemny grafit stalowy: RGB 58, 64, 74)
+    Set f = MakeBox(0, 490, 0, 1000, 510, 600, False)
+    ColorBody f, 58, 64, 74
+
+    Set f = MakeBox(0, 390, 40, 1000, 490, 100, True)
+    Set f = MakeBox(0, 390, 480, 1000, 490, 540, True)
+    Set f = MakeBox(60, 390, 100, 160, 490, 480, True)
+    Set f = MakeBox(85, 130, 208, 135, 390, 222, True)
+
+    ' Polka pod ASM-02 (Y = 118..130 mm) z 2 otworami fi 9,0 mm w rozstawie 80,0 mm (86 mm pod osia kabla CH1!)
+    Set f = MakePlateWith2HolesY(65, 208, 155, 352, 118, 12, _
+                                 110, 240, 110, 320, 4.5, True)
+
+    Set f = MakeBox(335, 340, 110, 385, 390, 145, True)
+    Set f = MakeBox(835, 340, 110, 885, 390, 145, True)
+    Set f = MakeBox(335, 340, 340, 385, 390, 375, True)
+    Set f = MakeBox(835, 340, 340, 885, 390, 375, True)
+    ColorBody f, 58, 64, 74
+
+    ' 2. KONTENER PRZEKSZTALTNIKA TRAKCYJNEGO TC1 (jasne aluminium: RGB 186, 194, 204)
+    Set f = MakeBox(310, 62, 90, 910, 340, 390, False)
+    ColorBody f, 186, 194, 204
+
+    ' Dolny kolnierz ramy TC1 (Y = 50..62 mm) z 2 otworami fi 11,0 mm w rozstawie 84,0 mm pod ASM-01 (Poka-Yoke)
+    Set f = MakePlateWith2HolesY(310, 90, 910, 525, 50, 12, _
+                                 418, 488, 502, 488, 5.5, True)
+
+    Dim fx1 As Double
+    For i = 0 To 6
+        fx1 = 755 + i * 21
+        Set f = MakeBox(fx1, 84, 390, fx1 + 8, 316, 418, True)
+    Next i
+    ColorBody f, 186, 194, 204
+
+    ' 3. USZCZELKA EKRANUJACA EMC + KLAPA SERWISOWA TC1 (naprzeciwko sondy H CH3!)
+    Set f = MakeBox(435, 95, 390, 735, 305, 393, False)
+    ColorBody f, 218, 158, 42
+
+    Set f = MakeBox(441, 101, 393, 729, 299, 399, False)
+    ColorBody f, 156, 166, 178
+
+    ' 4. DLAWICE EKRANOWANE EMC M40 + WIAZKA KABLI SILNIKOWYCH CH1 (fi 18,0 mm)
+    Set f = MakeCylZ(365, 136, 21, 390, 28, False)
+    ColorBody f, 212, 218, 226
+
+    Set f = MakeCylX(216, 280, 22, 280, 30, False)
+    ColorBody f, 212, 218, 226
+
+    Set f = MakeCylX(216, 175, 22, 280, 30, False)
+    ColorBody f, 212, 218, 226
+
+    Set f = MakeCylX(216, 280, 9, 0, 280, False)
+    ColorBody f, 30, 33, 38
+
+    Set f = MakeCylX(216, 175, 9, 0, 280, False)
+    ColorBody f, 30, 33, 38
+
+    ' 5. MIEDZIANA TASMA WYROWNAWCZA BONDING CH2 (25 x 4 mm, kolor czystej miedzi - pod okno fi 32!)
+    Set f = MakeBox(160, 305, 358, 310, 330, 362, False)
+    ColorBody f, 208, 118, 54
+
+    On Error Resume Next
+    swModel.SetUserPreferenceToggle 9, False
+    On Error GoTo 0
+
+    swSkMgr.DisplayWhenAdded = True
+    swModel.ClearSelection2 True
+    swModel.EditRebuild3
+    swModel.ShowNamedView2 "*Isometric", 7
+    swModel.ViewZoomtofit2
+
+    MsgBox "Gotowe! Wycinek podwozia EZT ze skrzynia TC1 zostal wygenerowany." & vbCrLf & vbCrLf & _
+           "Zapisz ten plik jako Podwozie_EZT_TC1.SLDPRT i wstaw do Zlozenia:" & vbCrLf & _
+           "1) ASM-01 (Poka-Yoke CH3) -> 2 otwory fi 11 w dolnym kolnierzu skrzyni TC1" & vbCrLf & _
+           "2) ASM-02 (HFCT CH1 + Omega) -> 2 otwory fi 9 na polce pod czarnym kablem fi 18" & vbCrLf & _
+           "3) Opcjonalnie 2. HFCT (CH2) -> na miedziana tasme bonding 25x4 mm!", vbInformation, "Railway EMC Fingerprint"
+End Sub
+
+Private Function FindBasePlanes() As Boolean
+    Dim feat As Object
+    Dim countPlanes As Integer
+    countPlanes = 0
+    Set feat = swModel.FirstFeature
+    Do While Not feat Is Nothing
+        If feat.GetTypeName2 = "RefPlane" Then
+            countPlanes = countPlanes + 1
+            If countPlanes = 1 Then Set planeFront = feat
+            If countPlanes = 2 Then Set planeTop = feat
+            If countPlanes = 3 Then
+                Set planeRight = feat
+                Exit Do
+            End If
+        End If
+        Set feat = feat.GetNextFeature
+    Loop
+    FindBasePlanes = (countPlanes >= 3)
+End Function
+
+Private Function GetOffsetPlane(basePlane As Object, offsetMm As Double) As Object
+    If Abs(offsetMm) < 0.001 Then
+        Set GetOffsetPlane = basePlane
+        Exit Function
+    End If
+    swModel.ClearSelection2 True
+    basePlane.Select2 False, 0
+    Dim p As Object
+    Set p = swFeatMgr.InsertRefPlane(swRefPlaneDist, offsetMm / 1000#, 0, 0, 0, 0)
+    On Error Resume Next
+    p.Visible = 0
+    On Error GoTo 0
+    Set GetOffsetPlane = p
+End Function
+
+Private Sub SelectLastSketch()
+    If swModel.SelectionManager.GetSelectedObjectCount2(-1) > 0 Then
+        Exit Sub
+    End If
+    Dim lastFeat As Object
+    Set lastFeat = swModel.FeatureByPositionReverse(0)
+    If Not lastFeat Is Nothing Then
+        lastFeat.Select2 False, 0
+    End If
+End Sub
+
+Private Function MakeBox(x1 As Double, y1 As Double, z1 As Double, _
+                         x2 As Double, y2 As Double, z2 As Double, _
+                         mergeBodies As Boolean) As Object
+    Dim pl As Object
+    Set pl = GetOffsetPlane(planeFront, z1)
+
+    swModel.ClearSelection2 True
+    pl.Select2 False, 0
+    swSkMgr.InsertSketch True
+    swSkMgr.AddToDB = True
+    swSkMgr.CreateCornerRectangle x1 / 1000#, y1 / 1000#, 0#, x2 / 1000#, y2 / 1000#, 0#
+    swSkMgr.AddToDB = False
+    swSkMgr.InsertSketch True
+
+    SelectLastSketch
+
+    Dim depthM As Double
+    depthM = (z2 - z1) / 1000#
+
+    Set MakeBox = swFeatMgr.FeatureExtrusion3(True, False, False, _
+        swEndCondBlind, swEndCondBlind, depthM, 0#, _
+        False, False, False, False, 0#, 0#, _
+        False, False, False, False, _
+        mergeBodies, True, True, _
+        swStartSketchPlane, 0#, False)
+End Function
+
+Private Function MakePlateWith2HolesY(x1 As Double, z1 As Double, x2 As Double, z2 As Double, _
+                                      yStart As Double, thickY As Double, _
+                                      hx1 As Double, hz1 As Double, _
+                                      hx2 As Double, hz2 As Double, _
+                                      holeRadiusMm As Double, mergeBodies As Boolean) As Object
+    Dim pl As Object
+    Set pl = GetOffsetPlane(planeTop, yStart)
+
+    swModel.ClearSelection2 True
+    pl.Select2 False, 0
+    swSkMgr.InsertSketch True
+    swSkMgr.AddToDB = True
+    swSkMgr.CreateCornerRectangle x1 / 1000#, -z2 / 1000#, 0#, x2 / 1000#, -z1 / 1000#, 0#
+    swSkMgr.CreateCircleByRadius hx1 / 1000#, -hz1 / 1000#, 0#, holeRadiusMm / 1000#
+    swSkMgr.CreateCircleByRadius hx2 / 1000#, -hz2 / 1000#, 0#, holeRadiusMm / 1000#
+    swSkMgr.AddToDB = False
+    swSkMgr.InsertSketch True
+
+    SelectLastSketch
+
+    Set MakePlateWith2HolesY = swFeatMgr.FeatureExtrusion3(True, False, False, _
+        swEndCondBlind, swEndCondBlind, thickY / 1000#, 0#, _
+        False, False, False, False, 0#, 0#, _
+        False, False, False, False, _
+        mergeBodies, True, True, _
+        swStartSketchPlane, 0#, False)
+End Function
+
+Private Function MakeCylZ(cx As Double, cy As Double, rMm As Double, _
+                          zStart As Double, lenMm As Double, mergeBodies As Boolean) As Object
+    Dim pl As Object
+    Set pl = GetOffsetPlane(planeFront, zStart)
+
+    swModel.ClearSelection2 True
+    pl.Select2 False, 0
+    swSkMgr.InsertSketch True
+    swSkMgr.AddToDB = True
+    swSkMgr.CreateCircleByRadius cx / 1000#, cy / 1000#, 0#, rMm / 1000#
+    swSkMgr.AddToDB = False
+    swSkMgr.InsertSketch True
+
+    SelectLastSketch
+
+    Set MakeCylZ = swFeatMgr.FeatureExtrusion3(True, False, False, _
+        swEndCondBlind, swEndCondBlind, lenMm / 1000#, 0#, _
+        False, False, False, False, 0#, 0#, _
+        False, False, False, False, _
+        mergeBodies, True, True, _
+        swStartSketchPlane, 0#, False)
+End Function
+
+Private Function MakeCylX(cy As Double, cz As Double, rMm As Double, _
+                          xStart As Double, lenMm As Double, mergeBodies As Boolean) As Object
+    Dim pl As Object
+    Set pl = GetOffsetPlane(planeRight, xStart)
+
+    swModel.ClearSelection2 True
+    pl.Select2 False, 0
+    swSkMgr.InsertSketch True
+    swSkMgr.AddToDB = True
+    swSkMgr.CreateCircleByRadius -cz / 1000#, cy / 1000#, 0#, rMm / 1000#
+    swSkMgr.AddToDB = False
+    swSkMgr.InsertSketch True
+
+    SelectLastSketch
+
+    Set MakeCylX = swFeatMgr.FeatureExtrusion3(True, False, False, _
+        swEndCondBlind, swEndCondBlind, lenMm / 1000#, 0#, _
+        False, False, False, False, 0#, 0#, _
+        False, False, False, False, _
+        mergeBodies, True, True, _
+        swStartSketchPlane, 0#, False)
+End Function
+
+Private Sub ColorBody(feat As Object, r As Integer, g As Integer, b As Integer)
+    On Error Resume Next
+    If feat Is Nothing Then Exit Sub
+    Dim mat(8) As Double
+    mat(0) = r / 255#
+    mat(1) = g / 255#
+    mat(2) = b / 255#
+    mat(3) = 0.65
+    mat(4) = 0.75
+    mat(5) = 0.35
+    mat(6) = 0.3
+    mat(7) = 0#
+    mat(8) = 0#
+    Dim vMat As Variant
+    vMat = mat
+
+    Dim vFaces As Variant
+    vFaces = feat.GetFaces
+    If Not IsEmpty(vFaces) Then
+        Dim fFace As Object
+        Set fFace = vFaces(0)
+        If Not fFace Is Nothing Then
+            Dim bBody As Object
+            Set bBody = fFace.GetBody
+            If Not bBody Is Nothing Then
+                bBody.MaterialPropertyValues2 = vMat
+            End If
+        End If
+    End If
+    feat.SetMaterialPropertyValues2 vMat, 1, Empty
+    On Error GoTo 0
+End Sub
