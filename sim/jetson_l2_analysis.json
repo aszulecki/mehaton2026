@@ -1,0 +1,54 @@
+{
+  "pantograph_arc": {
+    "mode": "pantograph_arc",
+    "label": "PANTOGRAPH_ARC_TRANSIENT",
+    "ch1_kurtosis": 29.99,
+    "ch1_crest_factor": 10.92,
+    "stft_burst_ratio_db": 29.66,
+    "delta_ch1_hf_db": 18.86,
+    "delta_ch2_mid_db": 12.75,
+    "delta_ch3_hf_db": 22.71,
+    "delta_ch4_hf_db": 26.07,
+    "recommended_action": "Zdarzenie przejściowe (łuk pantograf–sieć, [R1]): nie eskalować jako awarii filtra CM; odnotować w logu (kontrola nakładki przy powtarzalności).",
+    "disclaimer": "Hipoteza L2 nie zastępuje weryfikacji serwisowej ani badania EN 50121; alarm nie wycofuje pojazdu z ruchu. DANE SYNTETYCZNE."
+  },
+  "filter_cm_degrad": {
+    "mode": "filter_cm_degrad",
+    "label": "L2_FILTER_CM_OR_SHIELD",
+    "ch1_kurtosis": -0.47,
+    "ch1_crest_factor": 2.91,
+    "stft_burst_ratio_db": 0.34,
+    "delta_ch1_hf_db": 17.24,
+    "delta_ch2_mid_db": 2.65,
+    "delta_ch3_hf_db": 18.25,
+    "delta_ch4_hf_db": 0.91,
+    "recommended_action": "Hipoteza L2: degradacja filtra CM / ekranu TC1 (stacjonarny wzrost CH1+CH3) — zaplanować weryfikację na przeglądzie P1/P2.",
+    "disclaimer": "Hipoteza L2 nie zastępuje weryfikacji serwisowej ani badania EN 50121; alarm nie wycofuje pojazdu z ruchu. DANE SYNTETYCZNE."
+  },
+  "bonding_degrad": {
+    "mode": "bonding_degrad",
+    "label": "L2_BONDING_DEGRADATION",
+    "ch1_kurtosis": -0.76,
+    "ch1_crest_factor": 2.57,
+    "stft_burst_ratio_db": 0.5,
+    "delta_ch1_hf_db": 1.78,
+    "delta_ch2_mid_db": 16.48,
+    "delta_ch3_hf_db": 14.71,
+    "delta_ch4_hf_db": 0.35,
+    "recommended_action": "Hipoteza L2: degradacja połączenia wyrównawczego (bonding, wzrost CH2+CH3) — pomiar rezystancji na przeglądzie P1/P2.",
+    "disclaimer": "Hipoteza L2 nie zastępuje weryfikacji serwisowej ani badania EN 50121; alarm nie wycofuje pojazdu z ruchu. DANE SYNTETYCZNE."
+  },
+  "ambiguous_overlap": {
+    "mode": "ambiguous_overlap",
+    "label": "L2_AMBIGUOUS_REQUIRES_SERVICE",
+    "ch1_kurtosis": -0.38,
+    "ch1_crest_factor": 2.98,
+    "stft_burst_ratio_db": 0.31,
+    "delta_ch1_hf_db": 10.0,
+    "delta_ch2_mid_db": 11.3,
+    "delta_ch3_hf_db": 13.62,
+    "delta_ch4_hf_db": 0.6,
+    "recommended_action": "Hipoteza L2 niejednoznaczna — brak jednoznacznej separacji przyczyn; wymagana bezpośrednia weryfikacja serwisowa P1/P2.",
+    "disclaimer": "Hipoteza L2 nie zastępuje weryfikacji serwisowej ani badania EN 50121; alarm nie wycofuje pojazdu z ruchu. DANE SYNTETYCZNE."
+  }
+}

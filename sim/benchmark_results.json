@@ -1,0 +1,1544 @@
+{
+  "tramwaj": {
+    "profile": {
+      "profile_id": "tramwaj",
+      "display_name": "Tramwaj niskopodłogowy (1 węzeł)",
+      "vehicle_id": "TRAM-LF-07",
+      "supply_label": "600/750 V DC",
+      "num_nodes": 1,
+      "node_distance_m": 0.0,
+      "v_max_kmh": 70.0,
+      "f_pwm_min_hz": 2000.0,
+      "f_pwm_max_hz": 5000.0,
+      "pwm_knee_kmh": 32.0,
+      "tcms_bus": "CAN / Ethernet (RO, odcięty TX)",
+      "sw_version": "TRAM-SW-2.4.0",
+      "baseline_version": "v1.1-TRAM-FROZEN",
+      "urban_rf_floor": 0.011,
+      "tunnel_prob": 0.1,
+      "hardware_target": {
+        "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+        "node_frontend": "W1 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+        "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB"
+      },
+      "features_mb_per_day_per_node": 14.0,
+      "event_dump_mb": 1.6
+    },
+    "edge_deployment": {
+      "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+      "node_frontend": "W1 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+      "weights_file": "tramwaj_l1_weights.npz",
+      "weights_sha256": "6430f0b5677685f26736a01d8de0cd59c65c92d967c38ab80b1bfd81b5b5a752",
+      "weights_size_kb": 8.7,
+      "standalone_infer_ms": 0.2,
+      "max_diff_vs_sklearn_db": 3e-06,
+      "sha256_verified": true
+    },
+    "edge_metrics": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": {
+        "infer_ms": 0.264,
+        "size_kb": 11.3,
+        "val_ch1_hf_rmse_db": 2.45
+      },
+      "Isolation Forest (ML punktowy)": {
+        "infer_ms": 6.029,
+        "size_kb": 1486.3,
+        "val_ch1_hf_rmse_db": NaN
+      },
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
+        "infer_ms": 0.576,
+        "size_kb": 26.7,
+        "val_ch1_hf_rmse_db": 0.22
+      }
+    },
+    "scenario_results": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 28,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      },
+      "Isolation Forest (ML punktowy)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 28,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      },
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 1,
+          "PODEJRZENIE_ANOMALII": 14,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 19,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 9
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      }
+    },
+    "s08_curves": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": [
+        0.5299897364382122,
+        0.4640408721278793,
+        0.5499183310347523,
+        0.2923782135916345,
+        0.2972693694009059,
+        0.4179841074845006,
+        0.4743695599543504,
+        0.3334792745457545,
+        0.44974224470865065,
+        0.49307864617530894,
+        0.5441757950717087,
+        0.39873844531743047,
+        0.8359887527987949,
+        0.3092244063114199,
+        1.3720426176798677,
+        0.438941462308493,
+        0.7022010390346989,
+        0.8807594747441944,
+        0.5558329044580069,
+        0.766098446290932,
+        0.8114473460580989,
+        0.9216759086706918,
+        3.222203555984722,
+        2.2435504223545113,
+        0.8736575235808393,
+        1.2446973091738884,
+        1.3397352191481522,
+        3.0551120707978163,
+        1.5265000090164476,
+        1.6192221179638346,
+        2.641929741904151,
+        4.5424418426299304,
+        1.982918013267191,
+        2.9165511660426446,
+        1.5687885894435822,
+        4.929602156087803,
+        6.217527341748036,
+        6.367938040687374,
+        2.512912550588218,
+        3.068229721652952,
+        2.615573161530955,
+        3.407882572581545,
+        2.7088020086261557,
+        6.372932891260903,
+        3.527178444505546,
+        3.4174925033701093,
+        4.918259923020878,
+        3.6506351597433073,
+        3.4144568163994338,
+        2.29355046220885,
+        3.7643168100411226,
+        2.3615393393267476,
+        6.729960993824534,
+        4.247521381761283,
+        6.903217624370872,
+        4.228103211709942,
+        4.084911341702195,
+        3.864613612343325,
+        5.02205161690654,
+        4.6810816131621875
+      ],
+      "Isolation Forest (ML punktowy)": [
+        0.7058327778335138,
+        0.5331048879915044,
+        0.6451483832609801,
+        0.2576034239320027,
+        0.38517686185888195,
+        0.3239156172953166,
+        0.48281006427460404,
+        0.3512384300333331,
+        0.5012528002374056,
+        0.33475030247279114,
+        0.5484501003695049,
+        0.6623115179112751,
+        0.5386399921265672,
+        0.29001835097680967,
+        0.621149783025451,
+        0.19741055484933392,
+        0.276225227450884,
+        0.6015799754514338,
+        0.2699426226766297,
+        0.23496509452331876,
+        0.566005618503649,
+        0.4196898329323579,
+        0.7561759070588052,
+        0.5849577485313916,
+        0.6258997526281527,
+        0.44271468726095464,
+        0.6334071232009294,
+        0.6470055764198214,
+        0.3939957406728721,
+        0.5973744135027443,
+        0.7486190264964498,
+        0.8152183049219784,
+        0.5021880755982171,
+        0.6832892939396732,
+        0.7950699605127591,
+        0.8207142782463276,
+        0.8403155733644451,
+        0.8465548283566287,
+        0.5616208669235999,
+        0.5404291558472715,
+        0.5610144237986646,
+        0.8029593810941142,
+        0.6568904239909699,
+        0.9313085753670114,
+        0.6999474666006704,
+        0.49514020510893464,
+        0.7224642471933425,
+        0.7884537070551576,
+        0.5709912241367702,
+        0.9838049173558803,
+        0.5794409969142866,
+        0.8397344987580971,
+        0.8904119387402957,
+        0.6842426372088286,
+        0.8382250123106193,
+        0.60159289115114,
+        0.6314992453275318,
+        0.7422897490614437,
+        0.8015792012591137,
+        0.7582609937705763
+      ],
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": [
+        0.23174262798816983,
+        0.19546146571416503,
+        0.21638535002462872,
+        0.08735114674979547,
+        0.11602048480106657,
+        0.07089131734171983,
+        0.4288616922200128,
+        0.08115771910246926,
+        0.2970188548896761,
+        0.07934842648271422,
+        0.35947769494100906,
+        0.2421610780891847,
+        0.5864939801761553,
+        0.20180463730211268,
+        0.9603960228609855,
+        0.23139318757932412,
+        0.36301563182829044,
+        0.7310537242919783,
+        0.268342312939238,
+        0.4446525078543259,
+        0.29743059648066345,
+        0.4547863746696747,
+        2.231743789810635,
+        1.4631898344596235,
+        0.7398373030269939,
+        0.7782164324744694,
+        0.8111518903599285,
+        2.087988915542395,
+        1.2978910449982575,
+        1.3652767972950888,
+        2.3482708980239084,
+        3.749003848139228,
+        2.8412104940943843,
+        3.2248951365570053,
+        3.332810414405892,
+        4.333313882797034,
+        5.429300510045847,
+        6.545680363660507,
+        6.728602126883573,
+        7.018809245311874,
+        7.216524551712615,
+        7.559958727156465,
+        7.865259780612645,
+        9.200574281967928,
+        9.556978915715094,
+        9.90045891363375,
+        10.55759369734035,
+        10.907009451702901,
+        11.25568784628397,
+        11.481620219993587,
+        11.862649055581084,
+        12.15064252051807,
+        13.586147168029916,
+        14.01610668495046,
+        15.12983953763563,
+        15.558206241605568,
+        15.984945555883163,
+        16.52380940231689,
+        17.065318788726657,
+        17.534366690565324
+      ]
+    },
+    "s08_first_alarm": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": 14,
+      "Isolation Forest (ML punktowy)": null,
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": 23
+    },
+    "sample_report": {
+      "vehicle_id": "TRAM-LF-07",
+      "vehicle_profile": "Tramwaj niskopodłogowy (1 węzeł)",
+      "supply": "600/750 V DC",
+      "nodes_count": 1,
+      "timestamp_utc": "2026-12-12T10:45:00Z",
+      "sw_config_version": {
+        "tcms_sw": "TRAM-SW-2.4.0",
+        "baseline": "v1.1-TRAM-FROZEN",
+        "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)"
+      },
+      "edge_deployment": {
+        "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+        "node_frontend": "W1 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+        "weights_file": "tramwaj_l1_weights.npz",
+        "weights_sha256": "6430f0b5677685f26736a01d8de0cd59c65c92d967c38ab80b1bfd81b5b5a752",
+        "weights_size_kb": 8.7,
+        "standalone_infer_ms": 0.2,
+        "max_diff_vs_sklearn_db": 3e-06,
+        "sha256_verified": true
+      },
+      "tcms_state": {
+        "speed_kmh": 13.9,
+        "load_norm": 0.64,
+        "f_pwm_hz": 2330.0,
+        "hvac_load": 0.83,
+        "in_tunnel": false
+      },
+      "status": "PODEJRZENIE_ANOMALII",
+      "anomaly_zone": {
+        "zone_label": "CH1 (HFCT pigtail ekranu TC1) + CH3 (H/E)",
+        "ch1_hf_residual_db": 2.36,
+        "normalized_score_ratio": 1.46,
+        "l2_hypothesis": "Hipoteza L2: wzrost CM w 150-800 kHz na CH1 (bez pom. tłumienia we/wy) — inspekcja filtra CM / ekranu."
+      },
+      "data_quality": {
+        "overall": "WIARYGODNE",
+        "max_clip_ratio": 0.0,
+        "min_rms": 0.01729,
+        "ch1_crest_factor": 2.79,
+        "budget_summary": {
+          "raw_stream_gb_per_h": 57.6,
+          "features_archived_mb_per_day": 14.0,
+          "event_dumps_count": 1,
+          "event_dumps_mb": 1.6,
+          "total_saved_mb_per_day": 15.6
+        }
+      },
+      "trend": {
+        "cusum_value": 5.67,
+        "cusum_threshold_h": 8.0
+      },
+      "recommended_action": "Zaplanować inspekcję filtra CM, ekranu wiązki i taśmy bondingu podczas najbliższego planowego przeglądu P1/P2.",
+      "safety_disclaimer": "Alarm NIE wycofuje pojazdu z ruchu i NIE dowodzi niezgodności z EN 50121 (pole bliskie != pole dalekie 10 m). DANE SYNTETYCZNE."
+    },
+    "data_budget": {
+      "raw_stream_gb_per_h": 57.6,
+      "features_archived_mb_per_day": 14.0,
+      "event_dumps_count": 34,
+      "event_dumps_mb": 54.4,
+      "total_saved_mb_per_day": 68.4
+    }
+  },
+  "metro": {
+    "profile": {
+      "profile_id": "metro",
+      "display_name": "Metro tunelowe (2 węzły, trzecia szyna)",
+      "vehicle_id": "METRO-6W-19",
+      "supply_label": "750 V DC (3. szyna)",
+      "num_nodes": 2,
+      "node_distance_m": 36.0,
+      "v_max_kmh": 90.0,
+      "f_pwm_min_hz": 1500.0,
+      "f_pwm_max_hz": 3600.0,
+      "pwm_knee_kmh": 42.0,
+      "tcms_bus": "MVB / TRDP (RO, PTP/PPS bez GPS)",
+      "sw_version": "METRO-SW-3.1.2",
+      "baseline_version": "v2.0-METRO-FROZEN",
+      "urban_rf_floor": 0.008,
+      "tunnel_prob": 0.85,
+      "hardware_target": {
+        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+        "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB"
+      },
+      "features_mb_per_day_per_node": 14.0,
+      "event_dump_mb": 1.6
+    },
+    "edge_deployment": {
+      "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+      "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+      "weights_file": "metro_l1_weights.npz",
+      "weights_sha256": "9c15e2e719a4adb67414a7f27883ae431d3178664f3b9d66154065829b019ed8",
+      "weights_size_kb": 10.98,
+      "standalone_infer_ms": 0.204,
+      "max_diff_vs_sklearn_db": 3e-06,
+      "sha256_verified": true
+    },
+    "edge_metrics": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": {
+        "infer_ms": 0.308,
+        "size_kb": 11.3,
+        "val_ch1_hf_rmse_db": 1.28
+      },
+      "Isolation Forest (ML punktowy)": {
+        "infer_ms": 6.32,
+        "size_kb": 1519.3,
+        "val_ch1_hf_rmse_db": NaN
+      },
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
+        "infer_ms": 0.709,
+        "size_kb": 34.9,
+        "val_ch1_hf_rmse_db": 0.15
+      }
+    },
+    "scenario_results": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 59,
+          "PODEJRZENIE_ANOMALII": 1,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 28,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      },
+      "Isolation Forest (ML punktowy)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 28,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      },
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 1,
+          "PODEJRZENIE_ANOMALII": 14,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 1,
+          "PODEJRZENIE_ANOMALII": 20,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 7
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      }
+    },
+    "s08_curves": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": [
+        0.3238197525966946,
+        0.32549896294308006,
+        0.4427620236383993,
+        0.529989793800093,
+        0.19527961081399928,
+        0.31364126123595637,
+        0.5956171133820252,
+        0.4268808745265325,
+        0.6418598791282545,
+        0.39108898932270414,
+        0.44934040925682245,
+        0.41458623445597576,
+        0.283059823772617,
+        0.4093719630879628,
+        0.39735202181523643,
+        0.5073986404578096,
+        0.5792984238556831,
+        0.6196391694150022,
+        1.5298345833556304,
+        2.829281497094937,
+        0.8766304119474329,
+        2.26568580725435,
+        2.522532180591625,
+        2.2903424326647728,
+        1.1716534956453244,
+        1.584290066855044,
+        1.5562447419956822,
+        3.4285080590429255,
+        4.9191564094647084,
+        2.1064773942952386,
+        5.215800778174598,
+        2.0882736196905576,
+        2.4217517670372994,
+        2.1671739915332155,
+        6.097589239312521,
+        2.460748185252971,
+        2.6266474417772137,
+        5.013141385112267,
+        2.7194078375610498,
+        2.9719987134357297,
+        5.516786857561395,
+        3.512935407604476,
+        3.7780587414008413,
+        3.349904067109376,
+        6.13621532151225,
+        3.703848212741602,
+        3.4211287007951854,
+        3.5337347147326876,
+        3.6685626517895873,
+        4.720997588455916,
+        7.707519069883729,
+        3.8369314068369156,
+        4.458379030122795,
+        4.488566436429941,
+        6.830820612466432,
+        9.767858375207137,
+        9.216055267718474,
+        8.955547794063913,
+        9.616354185212279,
+        10.103236158323918
+      ],
+      "Isolation Forest (ML punktowy)": [
+        0.2783992158206264,
+        0.3529955777935263,
+        0.34252362625739885,
+        0.37057922788898534,
+        0.2860721437035228,
+        0.29485342486488725,
+        0.4247898142200161,
+        0.43930765336816496,
+        0.4392012364314239,
+        0.1680379157841833,
+        0.3665232791048569,
+        0.4341232343549638,
+        0.19748593273196546,
+        0.5099996342846008,
+        0.22036588601062707,
+        0.2696874969439122,
+        0.5326169006804308,
+        0.2245107054826524,
+        0.3961750822468095,
+        0.6710076851749539,
+        0.32543257079276905,
+        0.5978198820725893,
+        0.5041720494412374,
+        0.6024311082192746,
+        0.5347609905552152,
+        0.4196650283481443,
+        0.4404694303318072,
+        0.5482788018440856,
+        0.6571694009501938,
+        0.3962734520536397,
+        0.5941970342893504,
+        0.5536819409178177,
+        0.3896125060318438,
+        0.40940956613311735,
+        0.7296741385028735,
+        0.4542758899214675,
+        0.5827011154300727,
+        0.6103294962800975,
+        0.4827409453890963,
+        0.4541039037970971,
+        0.5560714612570762,
+        0.45909908067547994,
+        0.6203780229126878,
+        0.4500444401527643,
+        0.49968222168607374,
+        0.5386662995470759,
+        0.5862746559766314,
+        0.4928651967669018,
+        0.6925491964999748,
+        0.5142508189996552,
+        0.652967139408084,
+        0.5051749998913395,
+        0.5224928749119887,
+        0.5735546863815082,
+        0.5787809562621662,
+        0.638703387487666,
+        0.7182729643221171,
+        0.5936101639460485,
+        0.7078221761239035,
+        0.7352908171369661
+      ],
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": [
+        0.09620851624569675,
+        0.23987305247449134,
+        0.308158782880224,
+        0.28239559666827807,
+        0.1399450522964767,
+        0.21231180908216438,
+        0.4084252786126263,
+        0.3139935866816357,
+        0.3513594885108766,
+        0.14327407606264925,
+        0.2734371042787668,
+        0.21169248713302505,
+        0.18021233894701374,
+        0.24752366155332076,
+        0.26289810664791535,
+        0.3518066796808388,
+        0.2834134313043196,
+        0.48790574272431764,
+        1.2472389434464584,
+        2.490374196763521,
+        0.6313670957580014,
+        1.9748627337876419,
+        1.6743574031447601,
+        1.9928622775057125,
+        0.8175216250163988,
+        1.1051316251994687,
+        1.3771856933640454,
+        3.2066837861849953,
+        4.656911097814066,
+        1.8133169277508832,
+        4.000550538439385,
+        2.3419268364014,
+        2.4649244329099327,
+        2.563930703635649,
+        5.84347993204222,
+        3.5005399814156877,
+        3.655505943451967,
+        4.18827861354384,
+        4.2978096399703976,
+        4.468152105506862,
+        4.961127446101502,
+        5.217044942005379,
+        5.498231910689795,
+        5.715539470170018,
+        6.284249328381064,
+        6.523300116556486,
+        6.71435666602343,
+        6.949629566061213,
+        7.206269426170993,
+        7.605789591504604,
+        8.603253475526728,
+        8.873012502906153,
+        9.194736371582524,
+        9.57011243344455,
+        10.325830186867345,
+        11.376736909115982,
+        12.644040558099872,
+        13.605363080202233,
+        14.951379284232985,
+        16.38093158919835
+      ]
+    },
+    "s08_first_alarm": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": 18,
+      "Isolation Forest (ML punktowy)": null,
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": 19
+    },
+    "sample_report": {
+      "vehicle_id": "METRO-6W-19",
+      "vehicle_profile": "Metro tunelowe (2 węzły, trzecia szyna)",
+      "supply": "750 V DC (3. szyna)",
+      "nodes_count": 2,
+      "timestamp_utc": "2026-12-12T10:45:00Z",
+      "sw_config_version": {
+        "tcms_sw": "METRO-SW-3.1.2",
+        "baseline": "v2.0-METRO-FROZEN",
+        "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)"
+      },
+      "edge_deployment": {
+        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+        "weights_file": "metro_l1_weights.npz",
+        "weights_sha256": "9c15e2e719a4adb67414a7f27883ae431d3178664f3b9d66154065829b019ed8",
+        "weights_size_kb": 10.98,
+        "standalone_infer_ms": 0.204,
+        "max_diff_vs_sklearn_db": 3e-06,
+        "sha256_verified": true
+      },
+      "tcms_state": {
+        "speed_kmh": 1.4,
+        "load_norm": 0.07,
+        "f_pwm_hz": 1500.0,
+        "hvac_load": 0.18,
+        "in_tunnel": true
+      },
+      "status": "PODEJRZENIE_ANOMALII",
+      "anomaly_zone": {
+        "zone_label": "CH1 (HFCT pigtail ekranu TC1) + CH3 (H/E)",
+        "ch1_hf_residual_db": 3.18,
+        "normalized_score_ratio": 2.49,
+        "l2_hypothesis": "Hipoteza L2: wzrost CM w 150-800 kHz na CH1 (bez pom. tłumienia we/wy) — inspekcja filtra CM / ekranu."
+      },
+      "data_quality": {
+        "overall": "WIARYGODNE",
+        "max_clip_ratio": 0.0,
+        "min_rms": 0.00914,
+        "ch1_crest_factor": 3.21,
+        "budget_summary": {
+          "raw_stream_gb_per_h": 115.2,
+          "features_archived_mb_per_day": 28.0,
+          "event_dumps_count": 1,
+          "event_dumps_mb": 1.6,
+          "total_saved_mb_per_day": 29.6
+        }
+      },
+      "trend": {
+        "cusum_value": 2.63,
+        "cusum_threshold_h": 8.0
+      },
+      "recommended_action": "Zaplanować inspekcję filtra CM, ekranu wiązki i taśmy bondingu podczas najbliższego planowego przeglądu P1/P2.",
+      "safety_disclaimer": "Alarm NIE wycofuje pojazdu z ruchu i NIE dowodzi niezgodności z EN 50121 (pole bliskie != pole dalekie 10 m). DANE SYNTETYCZNE."
+    },
+    "data_budget": {
+      "raw_stream_gb_per_h": 115.2,
+      "features_archived_mb_per_day": 28.0,
+      "event_dumps_count": 37,
+      "event_dumps_mb": 59.2,
+      "total_saved_mb_per_day": 87.2
+    }
+  },
+  "ezt_3czl": {
+    "profile": {
+      "profile_id": "ezt_3czl",
+      "display_name": "EZT 3-członowy (2 węzły, 3 kV DC)",
+      "vehicle_id": "EZT-3CZL-014",
+      "supply_label": "3 kV DC",
+      "num_nodes": 2,
+      "node_distance_m": 42.0,
+      "v_max_kmh": 160.0,
+      "f_pwm_min_hz": 1200.0,
+      "f_pwm_max_hz": 3200.0,
+      "pwm_knee_kmh": 68.0,
+      "tcms_bus": "MVB / WTB / TRDP (RO, odcięty TX)",
+      "sw_version": "EZT-SW-4.2.1",
+      "baseline_version": "v1.3-EZT-FROZEN",
+      "urban_rf_floor": 0.006,
+      "tunnel_prob": 0.18,
+      "hardware_target": {
+        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+        "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB"
+      },
+      "features_mb_per_day_per_node": 14.0,
+      "event_dump_mb": 1.6
+    },
+    "edge_deployment": {
+      "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+      "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+      "weights_file": "ezt_3czl_l1_weights.npz",
+      "weights_sha256": "b181c1fbfa6c8d3825715dfacb129092223bf343f63bfe5736196a12c7c69c26",
+      "weights_size_kb": 10.98,
+      "standalone_infer_ms": 0.193,
+      "max_diff_vs_sklearn_db": 3e-06,
+      "sha256_verified": true
+    },
+    "edge_metrics": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": {
+        "infer_ms": 0.292,
+        "size_kb": 11.3,
+        "val_ch1_hf_rmse_db": 1.34
+      },
+      "Isolation Forest (ML punktowy)": {
+        "infer_ms": 6.242,
+        "size_kb": 1521.1,
+        "val_ch1_hf_rmse_db": NaN
+      },
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
+        "infer_ms": 0.706,
+        "size_kb": 34.9,
+        "val_ch1_hf_rmse_db": 0.19
+      }
+    },
+    "scenario_results": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 27,
+          "WYNIK_NIEJEDNOZNACZNY": 1,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      },
+      "Isolation Forest (ML punktowy)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 57,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 3,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 13,
+          "PODEJRZENIE_ANOMALII": 2,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 27,
+          "PODEJRZENIE_ANOMALII": 1,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      },
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
+        "S01_S02_normal": {
+          "BRAK_WYKRYTEJ_ANOMALII": 60,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S03_filter_degrad": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 15,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_bonding_visible": {
+          "BRAK_WYKRYTEJ_ANOMALII": 1,
+          "PODEJRZENIE_ANOMALII": 14,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S04_wrong_side_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S05_external_rf": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S06_tunnel_shift": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 15,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S07_clip_ch2": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_dead_ch1": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 10
+        },
+        "S07_no_tcms_corr": {
+          "BRAK_WYKRYTEJ_ANOMALII": 1,
+          "PODEJRZENIE_ANOMALII": 20,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 7
+        },
+        "S09_sw_update": {
+          "BRAK_WYKRYTEJ_ANOMALII": 0,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 10,
+          "AWARIA_MONITORINGU": 0
+        },
+        "S10_out_of_band_UNOBS": {
+          "BRAK_WYKRYTEJ_ANOMALII": 15,
+          "PODEJRZENIE_ANOMALII": 0,
+          "WYNIK_NIEJEDNOZNACZNY": 0,
+          "AWARIA_MONITORINGU": 0
+        }
+      }
+    },
+    "s08_curves": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": [
+        0.21108188946006098,
+        0.1791833148107157,
+        0.3240399261386471,
+        0.33775599249107546,
+        0.1947324444438645,
+        0.18010772153336074,
+        0.35334263497496643,
+        0.2771055328425376,
+        0.40975798294724164,
+        0.231588386301097,
+        0.2941969241441086,
+        0.2748694415882421,
+        0.49911803372925456,
+        0.2731659844210396,
+        0.3000084287623201,
+        0.28350802738167574,
+        0.40681341235540786,
+        0.44830780366853695,
+        0.8767934840393928,
+        2.2004222117081986,
+        0.624153912191239,
+        1.5231072226746398,
+        0.7747674301148798,
+        1.077641591475672,
+        0.8009578789489143,
+        1.0367189115032982,
+        0.9821773334866587,
+        2.4379233796173407,
+        3.6704395194454635,
+        1.377361719863499,
+        1.6666458021656692,
+        1.370587018274243,
+        1.5918378162319191,
+        1.418579514485163,
+        4.387406993659399,
+        1.634177690956381,
+        1.7183527710566906,
+        2.93320991860057,
+        1.8710020468436284,
+        1.950754414833522,
+        3.0045181686112334,
+        2.3022759677065605,
+        2.4113984338289716,
+        2.1865885558311033,
+        3.4168517892966426,
+        2.3888117964274977,
+        2.230564832914961,
+        2.3589487312500212,
+        2.382009482366009,
+        3.097863743235338,
+        5.425208400299878,
+        2.500778628988717,
+        2.8419404163391113,
+        2.8978169128668463,
+        4.2259459754896165,
+        3.697186293530915,
+        5.724617266146806,
+        4.793465318368985,
+        6.757729171126768,
+        7.1442013860586595
+      ],
+      "Isolation Forest (ML punktowy)": [
+        0.2625625462423305,
+        0.41930383683998124,
+        0.4603321456538524,
+        0.4484641401684756,
+        0.31848698862719016,
+        0.37741429921799113,
+        0.5436363435818036,
+        0.39817819786664016,
+        0.6129068511727409,
+        0.20151154225304335,
+        0.46568878477380055,
+        0.43602523042638636,
+        0.2935590341401803,
+        0.38379763869978234,
+        0.4336541354634994,
+        0.28721664126906427,
+        0.5802849286187397,
+        0.26857353171598636,
+        0.47412189427017776,
+        0.919634963728211,
+        0.4883486752965646,
+        0.5817214152550952,
+        0.6072971712470379,
+        0.6126888844921424,
+        0.6295115663232717,
+        0.5420146513355196,
+        0.4669312675497392,
+        0.651351172362769,
+        0.8624863857817757,
+        0.5055837691754393,
+        0.5925421560141415,
+        0.690495304246884,
+        0.6280920249488006,
+        0.5462743020380004,
+        0.8282010210664835,
+        0.5608440198402799,
+        0.7039138163547435,
+        0.7744130144317158,
+        0.615874019321477,
+        0.6073877206752217,
+        0.663641185483654,
+        0.6632417912984263,
+        0.7089974216750609,
+        0.6240673587578199,
+        0.7767040139866112,
+        0.6475512672916223,
+        0.8156628694009954,
+        0.6873846302678132,
+        0.7963455564967031,
+        0.7516499554918875,
+        0.7856454354368482,
+        0.6871932808178366,
+        0.7464897511100622,
+        0.6597806002939607,
+        0.8083347989058872,
+        0.7548893397129715,
+        1.043030588285242,
+        0.8405769549735719,
+        0.9364408927830724,
+        1.0211058167053042
+      ],
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": [
+        0.10589580852837008,
+        0.15027889546624354,
+        0.3548599575642732,
+        0.23087377270630446,
+        0.20484425839083742,
+        0.20008417040165824,
+        0.2721019083920319,
+        0.08312467561958806,
+        0.29541187795905977,
+        0.27370646360273687,
+        0.29521138133781644,
+        0.14311226634750981,
+        0.3745717007909044,
+        0.31781964076859726,
+        0.2335896831632088,
+        0.32283922691391814,
+        0.24873825530229923,
+        0.491667512493981,
+        1.0761137170083475,
+        2.544708975396484,
+        0.6328949976472397,
+        1.603853629022566,
+        0.7372321917582707,
+        1.1556651282849313,
+        0.7753122194526861,
+        0.779382010875733,
+        1.0914907384410921,
+        2.8228883895407346,
+        4.493920826563139,
+        2.2461844470291408,
+        2.4503975104646143,
+        2.5134905342945193,
+        2.661493195445832,
+        2.7837619825909496,
+        5.371743842987355,
+        3.9626854845818555,
+        4.118851205564703,
+        4.619860070584109,
+        4.824469095761579,
+        5.024332497767428,
+        5.6466444366687485,
+        5.937543810002048,
+        6.2483018178447685,
+        6.492235047158361,
+        7.070756895270401,
+        7.324712193143789,
+        7.531384366319988,
+        7.796449773902466,
+        8.084612970000721,
+        8.544471537126837,
+        9.770209236429874,
+        10.08353942393468,
+        10.40038785143278,
+        10.789543594674132,
+        11.578554468514838,
+        12.213141826891372,
+        13.508280176484488,
+        14.480092764874042,
+        16.086124753071612,
+        17.791619831116435
+      ]
+    },
+    "s08_first_alarm": {
+      "KMeans + Mahalanobis + CUSUM (Baza)": 19,
+      "Isolation Forest (ML punktowy)": 56,
+      "MLP (TCMS->EMC) + CUSUM (Hybryda)": 19
+    },
+    "sample_report": {
+      "vehicle_id": "EZT-3CZL-014",
+      "vehicle_profile": "EZT 3-członowy (2 węzły, 3 kV DC)",
+      "supply": "3 kV DC",
+      "nodes_count": 2,
+      "timestamp_utc": "2026-12-12T10:45:00Z",
+      "sw_config_version": {
+        "tcms_sw": "EZT-SW-4.2.1",
+        "baseline": "v1.3-EZT-FROZEN",
+        "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)"
+      },
+      "edge_deployment": {
+        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+        "weights_file": "ezt_3czl_l1_weights.npz",
+        "weights_sha256": "b181c1fbfa6c8d3825715dfacb129092223bf343f63bfe5736196a12c7c69c26",
+        "weights_size_kb": 10.98,
+        "standalone_infer_ms": 0.193,
+        "max_diff_vs_sklearn_db": 3e-06,
+        "sha256_verified": true
+      },
+      "tcms_state": {
+        "speed_kmh": 1.4,
+        "load_norm": 0.07,
+        "f_pwm_hz": 1200.0,
+        "hvac_load": 0.18,
+        "in_tunnel": false
+      },
+      "status": "PODEJRZENIE_ANOMALII",
+      "anomaly_zone": {
+        "zone_label": "CH1 (HFCT pigtail ekranu TC1) + CH3 (H/E)",
+        "ch1_hf_residual_db": 4.3,
+        "normalized_score_ratio": 2.54,
+        "l2_hypothesis": "Hipoteza L2: wzrost CM w 150-800 kHz na CH1 (bez pom. tłumienia we/wy) — inspekcja filtra CM / ekranu."
+      },
+      "data_quality": {
+        "overall": "WIARYGODNE",
+        "max_clip_ratio": 0.0,
+        "min_rms": 0.00835,
+        "ch1_crest_factor": 3.3,
+        "budget_summary": {
+          "raw_stream_gb_per_h": 115.2,
+          "features_archived_mb_per_day": 28.0,
+          "event_dumps_count": 1,
+          "event_dumps_mb": 1.6,
+          "total_saved_mb_per_day": 29.6
+        }
+      },
+      "trend": {
+        "cusum_value": 4.08,
+        "cusum_threshold_h": 8.0
+      },
+      "recommended_action": "Zaplanować inspekcję filtra CM, ekranu wiązki i taśmy bondingu podczas najbliższego planowego przeglądu P1/P2.",
+      "safety_disclaimer": "Alarm NIE wycofuje pojazdu z ruchu i NIE dowodzi niezgodności z EN 50121 (pole bliskie != pole dalekie 10 m). DANE SYNTETYCZNE."
+    },
+    "data_budget": {
+      "raw_stream_gb_per_h": 115.2,
+      "features_archived_mb_per_day": 28.0,
+      "event_dumps_count": 34,
+      "event_dumps_mb": 54.4,
+      "total_saved_mb_per_day": 82.4
+    }
+  }
+}

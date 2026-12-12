@@ -16,7 +16,10 @@
 ## Część A: Integracja TCMS, Edge/FPGA i algorytm L1 (Slajd 3–4)
 
 ### 1. Architektura danych i synchronizacja (wkład do Slajdu 3)
-- **2 bliźniacze węzły strefowe IP67 pod pudłem 3-członowego EZT:** `W1` (Człon A — przekształtnik `TC1`) oraz `W2` (Człon C — przekształtnik `TC2`, ~42 m od siebie; zero czujników na wózku; modułowość: tramwaj = 1 węzeł, EZT = 2 węzły) + wspólna jednostka `EMC-Edge` w Szafie NN (Człon A).
+- **2 bliźniacze węzły strefowe IP67 pod pudłem 3-członowego EZT:** `W1` (Człon A — przekształtnik `TC1`) oraz `W2` (Człon C — przekształtnik `TC2`, ~42 m od siebie; zero czujników na wózku; modułowość: tramwaj = 1 węzeł, metro/EZT = 2 węzły) + wspólna jednostka **`EMC-Edge` w ekranowanej Szafie NN** (Człon A).
+- **Docelowa platforma `EMC-Edge`:** bezwentylatorowy komputer kolejowy **`EN 50155` / `IEC 61373` z modułem NVIDIA Jetson Orin Industrial** (własna zgodność **`EN 50121-3-2`**, ekranowana szafa NN z dala od sond `CH3/CH4` pod pudłem). Rozdział na 2 procesy:
+  1. **Proces 1 (CPU watchdog, deterministyczny):** lekki rdzeń L1 na czystym `NumPy` / `float32` (zero `scikit-learn` w produkcji), działa zawsze w tle na strumieniu cech (`10 Hz`) z weryfikacją integralności wag `SHA-256` — przy skalowaniu seryjnym (np. tramwaj) może działać także na tańszym kolejowym CPU ARM/x86 bez GPU.
+  2. **Proces 2 (opcjonalny worker GPU, Etap II):** wyzwalany wyłącznie asynchronicznie po zrzucie surowego bufora zdarzeń (`1,6 MB / 100 ms`) pod cięższe modele klasyfikacji `L2` bez przeprojektowywania i ponownej homologacji sprzętu.
 - **Integracja z TCMS:** sprzętowy tap **TCMS Read-Only z fizycznie odciętym torem `TX`** (`MVB / WTB / Ethernet TRDP / CAN`, izolacja galwaniczna, `EN 50155` / `IEC 61373` Kat. 1). Pobierany kontekst (10–100 Hz): prędkość, moment/prąd trakcyjny, tryb pracy, reżim PWM, stan HVAC, ID wersji SW.
 - **Przetwarzanie w węźle + synchronizacja czasu:**
   - Cechy liczone **lokalnie w węźle (`FPGA/SoC`, 10 Hz)** — do `EMC-Edge` wysyłane są wyłącznie wektory cech i zrzuty zdarzeń (brak przesyłu surowych `16 MB/s` po światłowodzie).
@@ -47,6 +50,19 @@ Pełny kod i wygenerowane wykresy 300 DPI znajdują się w folderze [`sim/`](../
 ### Slajd 5 (~40% po prawej): `FIG2_Slajd5_PSD_i_Kontrprzyklad.png`
 ![FIG2 — Widmo PSD, luki S10 i kontrprzykład identyfikowalności](../sim/FIG2_Slajd5_PSD_i_Kontrprzyklad.png)
 
+### Uniwersalny benchmark wielopojazdowy i eksport pod EMC-Edge (`universal_emc_ml.py`)
+- Moduł [`universal_emc_ml.py`](../sim/universal_emc_ml.py) testuje ten sam silnik na **3 profilach pojazdów** (`tramwaj` 1 węzeł, `metro` 2 węzły tunel, `ezt_3czl` 2 węzły) z ciągłym, nieliniowym kontekstem `TCMS` i wspólną bramką fizyczną (`S09 → S07 (clip/RMS/korelacja TCMS) → S05/S06`) oraz 2-oknową histerezą skoku.
+- **Porównanie metod na danych syntetycznych** *(zgodnie z PDF 03 str. 4 — wyłącznie ilustracja zachowania, nie miara skuteczności eksploatacyjnej)*: `KMeans + Mahalanobis + CUSUM` vs punktowy `Isolation Forest` vs hybryda `MLP (TCMS → EMC) + zamrożony CUSUM` ([`BENCHMARK_ML_vs_Baza_3Pojazdy.png`](../sim/BENCHMARK_ML_vs_Baza_3Pojazdy.png), [`benchmark_results.json`](../sim/benchmark_results.json)).
+- **Wdrożenie produkcyjne (zero `scikit-learn` na pojeździe):** wagi hybrydy `MLP` eksportowane są do czystych tablic `float32` (`.npz`, `~8,7–11,0 KB`) + manifest JSON z sumą kontrolną `SHA-256` i wersją SW `TCMS` w [`edge_models/`](../sim/edge_models/) dla lekkiego `StandaloneEdgeRuntime` (`NumPy`, czas inferencji `~0,2 ms`). Jawnie zweryfikowano, że zarówno `S04` (zła strona ekranu), jak i `S10` (`> 800 kHz`) dają `0/15` wykryć dla wszystkich metod (ML nie pokonuje granic fizycznych toru).
+
+![Benchmark 3 pojazdy — Baza vs ML](../sim/BENCHMARK_ML_vs_Baza_3Pojazdy.png)
+
+### Proces 2 EMC-Edge (NVIDIA Jetson Orin): analiza STFT zrzutów zdarzeń `1,6 MB` (`jetson_l2_stft_worker.py`)
+- Asynchroniczny worker [`jetson_l2_stft_worker.py`](../sim/jetson_l2_stft_worker.py) uruchamia się wyłącznie na krótkich surowych zrzutach zdarzeń z bufora kołowego RAM (`1,6 MB / 100 ms`), liczy spektrogram **STFT**, **kurtozę**, **crest factor** i **burst ratio** w `150–800 kHz`.
+- Pozwala rozróżnić **łuk pantograf–sieć (`[R1]`, zdarzenie przejściowe)** od stacjonarnej **degradacji filtra CM (`S03`)**, **degradacji bondingu (`S04`)** oraz jawnie oznacza **przypadek niejednoznaczny L2** wymagający serwisu ([`jetson_l2_analysis.json`](../sim/jetson_l2_analysis.json)).
+
+![Proces 2 Jetson STFT — Łuk vs Filtr vs Bonding](../sim/FIG_Jetson_L2_STFT_Luk_vs_Filtr.png)
+
 ---
 
 ## Część C: Analiza scenariuszy S01–S10 i ocena L1 / L2 / L3 (Slajd 5)
@@ -59,7 +75,7 @@ Pełny kod i wygenerowane wykresy 300 DPI znajdują się w folderze [`sim/`](../
 | **S04** | Uszkodzenie ekranu / *bonding* | `CH2` (Rogowski / HFCT + flaga `S07`), `CH3` (pętla H z przedwzm., Poka-Yoke `d=50 mm`) | **Warunkowo / Niewykrywalne** | **NIEWYKRYWALNE po drugiej stronie ekranu** lub poza badaną ścieżką |
 | **S05** | Obcy nadajnik / inny pociąg | Dominacja na `CH4 (APS)` + korelacja cech `W1 vs W2` (`PTP`, 100 ms) | **Odsiewane (`Wynik niejednoznaczny`)** | Okna wyłączane z `CUSUM` |
 | **S06** | Tunel / zmiana infrastruktury | Zmiana odbić / powrotu prądu w `CH4` i `W1–W2` | **Niejednoznaczne** | Zgłaszana flaga niepewności otoczenia |
-| **S07** | Awaria, dryft, nasycenie czujnika | Sanity checks (`clipping` LF na `CH2`, szum własny) | **Wykrywalne (`Awaria monitoringu`)** | Dryft czułości bez nasycenia wymaga okresowej weryfikacji |
+| **S07** | Awaria, dryft, nasycenie czujnika | Sanity checks (`clipping` LF na `CH2`, szum własny, brak korelacji z `TCMS`) | **Wykrywalne (`Awaria monitoringu`)** | Dryft czułości bez nasycenia wymaga okresowej weryfikacji |
 | **S08** | Powolna degradacja | Bramkowany **EWMA / CUSUM** na **zamrożonej** bazie `v1.3` | **Wykrywalne** | Baza nie adaptuje się online — nie wchłania trendu |
 | **S09** | Modernizacja / zmiana SW | Wersjonowanie bazy sprzężone z ID SW w `TCMS` | **Obsługiwane procesowo** | Zmiana SW wymusza nową wersję bazy |
 | **S10** | Emisja poza pasmem / poza czujnikiem | Jawna deklaracja luk w raporcie i na wykresie PSD | **NIEWYKRYWALNE (jawne)** | Pasma **`< 10 kHz`**, **`0,8–30 MHz`** *(opcja `O4` detektor obwiedni poza bazą)*, **`> 30 MHz`**, **prąd powrotny przez szczotki osi / wózek** oraz kontrprzykład $y = a \cdot s$ vs $z = b \cdot s$ |
@@ -81,3 +97,35 @@ Pełny kod i wygenerowane wykresy 300 DPI znajdują się w folderze [`sim/`](../
 
 - Przykładowy payload JSON zgodny z PDF 03 (str. 6): [`maintenance_report.json`](../sim/maintenance_report.json)
 - Zawiera wszystkie wymagane pola: `vehicle_id`, `node_id` (`W1`), `timestamp_utc`, `sw_config_version`, `tcms_state`, jeden z **4 jawnych statusów**, `anomaly_zone` (`W1 (Człon A) / CH1 (HFCT pigtail TC1) + CH3 (H/E)`, pasmo `150–650 kHz` zgodne z Nyquistem @ `2 MS/s`), `data_quality` (zrzut zdarzenia `1,6 MB / 100 ms`), `trend` (CUSUM 14 dni), akcję na przegląd **P1/P2** oraz twardą klauzulę braku wycofania z ruchu.
+
+---
+
+## Część E: Przewodnik integracyjny dla Adama i Adriana (co sprawdzić i jak spiąć)
+
+### 1. Mapa plików w `sim/` (gotowe do prezentacji, backupu i Q&A)
+
+| Plik w `sim/` | Co robi (po ludzku) | Gdzie użyć w projekcie |
+| :--- | :--- | :--- |
+| `FIG1_Slajd4_L1_W1.png` | Przebieg L1 na węźle `W1`: norma, `S01/S02`, `S05`, `S07`, `S03/S08` | **Slajd 4 (główny wykres, ~65% szerokości)** |
+| `FIG2_Slajd5_PSD_i_Kontrprzyklad.png` | Widmo PSD (`S10`: `<10 kHz`, `>800 kHz`, wózek) + kontrprzykład `y=a·s, z=b·s` | **Slajd 5 (główny wykres, ~40% szerokości)** |
+| `MOCKUP_Slajd7_Raport_P1P2.png` | Pionowa karta utrzymaniowa `P1/P2` + 4 statusy + klauzule komisji | **Slajd 7 (główna makieta UI, ~48% szerokości)** |
+| `maintenance_report.json` | Przykładowy komunikat JSON zgodny z PDF 03 (str. 6) | Slajd 7 / backup techniczny |
+| `BENCHMARK_ML_vs_Baza_3Pojazdy.png` | Benchmark na 3 pojazdach (Tramwaj / Metro / EZT): `KMeans` vs `Isolation Forest` vs `MLP+CUSUM` | **Backup / Q&A (uzasadnienie ML + uniwersalności)** |
+| `FIG_Jetson_L2_STFT_Luk_vs_Filtr.png` | Spektrogram STFT (Proces 2 Jetsona na zrzucie `1,6 MB`): łuk pantografu vs filtr CM vs bonding | **Backup / Q&A (po co Jetson i jak odróżniamy łuk `[R1]`)** |
+| `emc_simulation.py` / `render_mockup.py` | Skrypty generujące `FIG1`, `FIG2`, `MOCKUP` i `maintenance_report.json` | Kod odtwarzalny |
+| `universal_emc_ml.py` / `edge_models/` | Silnik 3 pojazdów + eksport czystych wag `.npz` (`~10 KB`, `SHA-256`, zero `sklearn`) | Kod produkcyjny `EMC-Edge` + `benchmark_results.json` |
+| `jetson_l2_stft_worker.py` | Worker STFT Etapu II na zrzutach `1,6 MB` + `jetson_l2_analysis.json` | Kod Procesu 2 na Jetson Orin |
+| `test_emc_pipeline.py` | Suita **8 testów `unittest`** (`S01–S10`, `S08` zamrożona vs adaptacyjna, `SHA-256`, `L2`) | Weryfikacja automatyczna (**8/8 OK**) |
+
+### 2. Weryfikacja automatyczna (wszystko przetestowane po ostatnich zmianach)
+- Pełne pokrycie `S07`: oprócz clippingu na `CH2` i zaniku sygnału na `CH1`, moduł `TcmsCorrelationWatchdog` wykrywa również **zawieszony czujnik `CH1` bez korelacji z `TCMS`**, a **2-oknowa histereza skoku** eliminuje pojedyncze piki szumu w `S01/S02` (`0/60` fałszywych alarmów dla Tramwaju, Metra i EZT).
+- Uruchomienie testów z głównego katalogu repozytorium:
+  ```bash
+  python -m unittest discover -s sim -p "test_*.py" -v
+  ```
+  Wynik: **`Ran 8 tests in 36.628s — OK`**.
+
+### 3. Propozycja 3 dopisków do wspólnego `docs/00_parametry_wspolne.md` (do spięcia przez Adama)
+1. **Sprzęt `EMC-Edge` w ekranowanej Szafie NN:** bezwentylatorowy komputer kolejowy **`EN 50155` / `IEC 61373` z modułem NVIDIA Jetson Orin Industrial** (`EN 50121-3-2`), podczas gdy pod pudłem zostają lekkie węzły **`FPGA/SoC` IP67** (`W1`/`W2`). Proces 1 (`L1`, `~10 KB` w `.npz` z `SHA-256`, `~0,2 ms` na CPU) może przy skalowaniu seryjnym (np. tramwaj) działać także na tańszym CPU ARM/x86 bez GPU; Proces 2 (GPU/STFT na zrzutach `1,6 MB`) daje zapas pod Etap II bez wymiany sprzętu.
+2. **Uniwersalność wielopojazdowa:** ten sam rdzeń konfiguruje się profilem pod **Tramwaj (1 węzeł)**, **Metro (2 węzły, tunel, lokalne `PTP/PPS` bez GPS)** oraz **EZT (2 węzły, 3 kV DC)**.
+3. **Uczciwy benchmark ML (PDF 03 str. 4):** mały model `MLP (TCMS → EMC) + zamrożony CUSUM` zredukował błąd normalnej bazy w ciągłym `TCMS` z `1,28–2,45 dB` (`KMeans`) do `0,15–0,22 dB`, podczas gdy sam punktowy `Isolation Forest` przegapiał powolną degradację `S08`. Wszystkie metody zachowują `0/15` wykryć dla fizycznie nieobserwowalnych `S04` (zła strona ekranu) i `S10` (`> 800 kHz`).

@@ -1,0 +1,17 @@
+{
+  "vehicle_profile": "ezt_3czl",
+  "display_name": "EZT 3-członowy (2 węzły, 3 kV DC)",
+  "baseline_version": "v1.3-EZT-FROZEN",
+  "calibrated_tcms_sw": "EZT-SW-4.2.1",
+  "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+  "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
+  "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
+  "weights_file": "ezt_3czl_l1_weights.npz",
+  "weights_sha256": "b181c1fbfa6c8d3825715dfacb129092223bf343f63bfe5736196a12c7c69c26",
+  "weights_size_kb": 10.98,
+  "dtype": "float32",
+  "process_architecture": {
+    "process_1_realtime_l1": "CPU watchdog (deterministyczny, zero sklearn)",
+    "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 1.6 MB, Etap II)"
+  }
+}

@@ -20,10 +20,21 @@ Ten folder zawiera skrypty Pythona (`numpy`, `scipy`, `matplotlib`) generujące 
 - `FIG2_Slajd5_PSD_i_Kontrprzyklad.png` — widmo PSD (`S10`) + kontrprzykład identyfikowalności na **Slajd 5 (~40% po prawej)**.
 - `MOCKUP_Slajd7_Raport_P1P2.png` — pionowa karta utrzymaniowa `P1/P2` na **Slajd 7 (~48% po lewej)**.
 - `maintenance_report.json` — ustrukturyzowany komunikat JSON zgodny z wymaganiami PDF 03 (str. 6).
+- `universal_emc_ml.py` — uniwersalny silnik wielopojazdowy (`tramwaj`, `metro`, `ezt_3czl`) w ciągłym kontekście `TCMS`, porównujący `KMeans + Mahalanobis + CUSUM` vs `Isolation Forest` vs `MLP (TCMS → EMC) + CUSUM` oraz eksportujący wagi `.npz` + manifesty `SHA-256` dla lekkiego `StandaloneEdgeRuntime` (EMC-Edge `EN 50155` / NVIDIA Jetson Orin lub CPU ARM).
+- `BENCHMARK_ML_vs_Baza_3Pojazdy.png` — 6-panelowy wykres porównawczy dla 3 typów pojazdów (**DANE SYNTETYCZNE**).
+- `benchmark_results.json` — pełne wyniki benchmarku, budżety danych i dynamicznie wygenerowane raporty JSON.
+- `edge_models/` — wyeksportowane wagi `float32` (`*_l1_weights.npz`) oraz manifesty wdrożeniowe (`*_l1_manifest.json`) z sumami kontrolnymi `SHA-256`.
+- `jetson_l2_stft_worker.py` — Proces 2 na NVIDIA Jetson Orin (STFT + kurtoza + crest factor na zrzutach zdarzeń `1,6 MB`), rozróżniający łuk pantograf–sieć (`[R1]`), degradację filtra CM (`S03`), degradację bondingu (`S04`) i przypadek niejednoznaczny L2.
+- `FIG_Jetson_L2_STFT_Luk_vs_Filtr.png` — porównanie spektrogramów STFT dla Procesu 2 (**DANE SYNTETYCZNE**).
+- `jetson_l2_analysis.json` — wyniki metryk STFT i werdyktów L2 w JSON.
+- `test_emc_pipeline.py` — suita 8 testów automatycznych (`unittest`) weryfikujących `S01–S10`, zamrożoną vs adaptacyjną bazę (`S08`), integralność `SHA-256` oraz Proces 2 L2.
 
-## Jak odtworzyć wykresy
+## Jak odtworzyć wykresy, paczki Edge i testy
 ```bash
 python emc_simulation.py
 python render_mockup.py
+python universal_emc_ml.py
+python jetson_l2_stft_worker.py
+python -m unittest discover -s . -p "test_*.py" -v
 ```
 *(Wszystkie progi, `fs = 2 MS/s` oraz granice pasm znajdują się w słowniku `CONFIG` na górze `emc_simulation.py`.)*
