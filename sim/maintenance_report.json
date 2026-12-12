@@ -4,8 +4,8 @@
   "timestamp_utc": "2026-12-12T08:42:15Z",
   "sw_config_version": {
     "tcms_sw": "v4.2.1 (RO, odcięty TX)",
-    "baseline": "v1.4-FROZEN-2CH",
-    "sensor_profile": "2x2CH-HFCT-CM-BONDING"
+    "baseline": "v1.3-FROZEN",
+    "sensor_profile": "2x4CH-TBCP2-CUSTOM-HE"
   },
   "tcms_state": {
     "bin": "BIN_2",
@@ -22,19 +22,19 @@
     "AWARIA_MONITORINGU"
   ],
   "anomaly_zone": {
-    "zone_label": "W1 (Człon A) / CH1 (HFCT wiązka CM) + CH2 (ekran/bonding)",
+    "zone_label": "W1 (Człon A) / CH1 (TBCP2 TC1) + CH3 (autorska sonda H/E)",
     "band_khz": "150–650 kHz (Nyquist OK @ 2 MS/s)",
-    "delta_db": "+8.6 dB vs baza BIN_2 (wzrost relacji CH1/CH2)",
+    "delta_db": "+8.6 dB vs baza BIN_2",
     "mahalanobis_dm": 11.4,
-    "l2_hypothesis": "Hipoteza L2: wzrost CM na CH1 przy stabilnym W2 — filtr CM / ekran TC1"
+    "l2_hypothesis": "Hipoteza L2: zmiana widma w CH1 (brak pom. tłumienia we/wy) — filtr CM / ekran"
   },
   "data_quality": {
     "overall": "WIARYGODNE",
-    "adc_clipping": "CH1–CH2: OK (0.0%)",
-    "noise_floor": "OK",
+    "adc_clipping": "CH1–CH4: OK (0.0%)",
+    "noise_floor": "OK (z przedwzm.)",
     "tcms_corr": "OK",
-    "spatial_corr": "W2 (cechy 100 ms, PTP) bez skoku (odsiano S05)",
-    "event_dump_mb": 0.8
+    "spatial_corr": "CH4 (APS) i W2 (cechy 100 ms, PTP) w normie",
+    "event_dump_mb": 1.6
   },
   "trend": {
     "cusum_state": "PRZEKROCZONY PRÓG OSTRZEGAWCZY",

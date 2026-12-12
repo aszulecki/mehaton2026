@@ -1,14 +1,14 @@
-"""Uniwersalny silnik DSP Edge + ML Benchmark (2 czujniki prądowe CH1 + CH2, bez sond E/H).
+"""Uniwersalny silnik DSP Edge + ML Benchmark (Tramwaj / Metro / EZT 3-członowy).
 
 DANE SYNTETYCZNE — moduł służy wyłącznie ilustracji działania uniwersalnego
-pipeline'u L1 dla 3 typów pojazdów (Tramwaj / Metro / EZT), ciągłej kalibracji
-TCMS -> EMC oraz uczciwego porównania metod:
+pipeline'u L1 dla wielu typów pojazdów szynowych (konfigurowalnego profilem),
+ciągłej kalibracji TCMS -> EMC oraz uczciwego porównania metod:
   1. KMeans + Warunkowy Mahalanobis + Zamrożony CUSUM (baza statystyczna)
   2. Isolation Forest (punktowy ML nienadzorowany)
   3. MLPRegressor (ciągły TCMS -> EMC) + Zamrożony CUSUM (hybryda ML + statystyka)
 
 Nie służy do wyznaczania skuteczności eksploatacyjnej w ruchu ani nie dowodzi
-zgodności z normą EN 50121 (prąd lokalny != pole dalekie 10 m).
+zgodności z normą EN 50121 (pole bliskie != pole dalekie 10 m).
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 # =============================================================================
-# 1. WSPÓLNE PARAMETRY DSP EDGE I PROFILE POJAZDÓW (2 KANAŁY PRĄDOWE)
+# 1. WSPÓLNE PARAMETRY DSP EDGE I PROFILE POJAZDÓW
 # =============================================================================
 DSP_CONFIG = {
     "seed": 42,
@@ -53,10 +53,10 @@ DSP_CONFIG = {
     "ridge_alpha": 0.15,
     "clip_ratio_limit": 0.01,
     "rms_min_limit": 0.0012,
+    "ext_ch4_delta_db": 6.0,
+    "ext_ch4_dom_db": 3.5,
     "w2_sync_delta_db": 4.5,
     "w2_sync_diff_db": 3.5,
-    "single_node_cm_delta_db": 3.5,
-    "single_node_cm_diff_db": 2.5,
     "output_dir": os.path.dirname(os.path.abspath(__file__)),
 }
 
@@ -68,7 +68,7 @@ STATUS_FAULT = "AWARIA_MONITORINGU"
 
 @dataclass(frozen=True)
 class EdgeHardwareTarget:
-    """Docelowa konfiguracja sprzętowa EMC-Edge i węzłów prądowych."""
+    """Docelowa konfiguracja sprzętowa EMC-Edge i węzłów pod pudłem."""
 
     edge_platform: str
     node_frontend: str
@@ -95,8 +95,8 @@ class VehicleProfile:
     urban_rf_floor: float
     tunnel_prob: float
     hardware_target: EdgeHardwareTarget
-    features_mb_per_day_per_node: float = 7.0
-    event_dump_mb: float = 0.8
+    features_mb_per_day_per_node: float = 14.0
+    event_dump_mb: float = 1.6
 
 
 VEHICLE_PROFILES: dict[str, VehicleProfile] = {
@@ -113,13 +113,13 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         pwm_knee_kmh=32.0,
         tcms_bus="CAN / Ethernet (RO, odcięty TX)",
         sw_version="TRAM-SW-2.4.0",
-        baseline_version="v1.2-TRAM-2CH",
-        urban_rf_floor=0.009,
+        baseline_version="v1.1-TRAM-FROZEN",
+        urban_rf_floor=0.011,
         tunnel_prob=0.10,
         hardware_target=EdgeHardwareTarget(
-            edge_platform="EMC-Edge EN 50155 (NVIDIA Jetson Orin w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii)",
-            node_frontend="W1 (2× HFCT: CH1 wiązka CM + CH2 ekran/bonding @ 2 MS/s)",
-            deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU STFT na zrzutach 0.8 MB",
+            edge_platform="EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+            node_frontend="W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
+            deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
     ),
     "metro": VehicleProfile(
@@ -135,13 +135,13 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         pwm_knee_kmh=42.0,
         tcms_bus="MVB / TRDP (RO, PTP/PPS bez GPS)",
         sw_version="METRO-SW-3.1.2",
-        baseline_version="v2.1-METRO-2CH",
-        urban_rf_floor=0.007,
+        baseline_version="v2.0-METRO-FROZEN",
+        urban_rf_floor=0.008,
         tunnel_prob=0.85,
         hardware_target=EdgeHardwareTarget(
             edge_platform="EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
-            node_frontend="W1/W2 (2× HFCT: CH1 wiązka CM + CH2 ekran/bonding @ 2 MS/s, PTP 100 ms)",
-            deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU STFT na zrzutach 0.8 MB/węzeł",
+            node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
+            deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
     ),
     "ezt_3czl": VehicleProfile(
@@ -157,13 +157,13 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         pwm_knee_kmh=68.0,
         tcms_bus="MVB / WTB / TRDP (RO, odcięty TX)",
         sw_version="EZT-SW-4.2.1",
-        baseline_version="v1.4-EZT-2CH",
-        urban_rf_floor=0.005,
+        baseline_version="v1.3-EZT-FROZEN",
+        urban_rf_floor=0.006,
         tunnel_prob=0.18,
         hardware_target=EdgeHardwareTarget(
             edge_platform="EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
-            node_frontend="W1/W2 (2× HFCT: CH1 wiązka CM + CH2 ekran/bonding @ 2 MS/s, PTP 100 ms)",
-            deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU STFT na zrzutach 0.8 MB/węzeł",
+            node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
+            deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
     ),
 }
@@ -174,10 +174,10 @@ class TcmsContext:
     """Ciągły wektor kontekstu eksploatacyjnego odczytany pasywnie z TCMS."""
 
     speed_kmh: float
-    load_norm: float
+    load_norm: float      # [-0.8, 1.0]: ujemne = hamowanie rekuperacyjne
     f_pwm_hz: float
-    hvac_load: float
-    in_tunnel: int
+    hvac_load: float      # [0.0, 1.0]
+    in_tunnel: int        # 0 lub 1
     sw_version: str
 
     def to_feature_vector(self, profile: VehicleProfile) -> np.ndarray:
@@ -216,6 +216,7 @@ def sample_tcms_context(
         load = float(rng.uniform(-0.80, -0.20))
 
     speed_ratio = speed / profile.v_max_kmh
+    # Nieliniowa strategia przełączania PWM (skok powyżej prędkości przejścia)
     pwm_base = profile.f_pwm_min_hz + 0.55 * (profile.f_pwm_max_hz - profile.f_pwm_min_hz) * speed_ratio
     if speed > profile.pwm_knee_kmh:
         pwm_base += 0.32 * (profile.f_pwm_max_hz - profile.f_pwm_min_hz)
@@ -236,7 +237,7 @@ def sample_tcms_context(
 
 
 # =============================================================================
-# 2. GENERATOR SYGNAŁÓW 2-KANAŁOWYCH (CH1 + CH2) I PIPELINE DSP EDGE
+# 2. GENERATOR SYGNAŁÓW CZASOWYCH (W1 + OPCJONALNIE W2) I PIPELINE DSP EDGE
 # =============================================================================
 def simulate_node_signals(
     rng: np.random.Generator,
@@ -246,8 +247,8 @@ def simulate_node_signals(
     mode: str = "normal",
     severity: float = 1.0,
 ) -> np.ndarray:
-    """Generuje 2 kanały prądowe dla węzła W1 lub W2:
-    CH1 (HFCT wiązka CM za przekształtnikiem/filtrem), CH2 (HFCT/Rogowski ekran/bonding).
+    """Generuje 4-kanałowe okno czasowe dla węzła W1 lub W2:
+    CH1 (HFCT pigtail ekranu), CH2 (bonding), CH3 (sonda H/E), CH4 (odniesienie APS).
     """
     fs = DSP_CONFIG["fs_hz"]
     n = DSP_CONFIG["n_fft"]
@@ -259,15 +260,20 @@ def simulate_node_signals(
     pwm_norm = (tcms.f_pwm_hz - profile.f_pwm_min_hz) / max(1.0, profile.f_pwm_max_hz - profile.f_pwm_min_hz)
     knee_step = 1.0 if tcms.speed_kmh > profile.pwm_knee_kmh else 0.0
 
-    ch1 = rng.normal(0.0, 0.0042 + 0.12 * profile.urban_rf_floor, n)
-    ch2 = rng.normal(0.0, 0.0038 + 0.10 * profile.urban_rf_floor, n)
+    # Szum własny torów + miejskie tło RF (większe w tramwaju, mniejsze na linii)
+    ch1 = rng.normal(0.0, 0.0042, n)
+    ch2 = rng.normal(0.0, 0.0038, n)
+    ch3 = rng.normal(0.0, 0.0038, n)
+    ch4 = rng.normal(0.0, 0.0035 + 0.35 * profile.urban_rf_floor, n)
 
     ph = rng.uniform(0.0, 2.0 * np.pi, 5)
+    # Nieliniowa zależność normalnej sygnatury EMC od ciągłego wektora TCMS
     amp_b1 = 0.010 + 0.042 * (abs_load ** 1.35) + 0.012 * is_regen
     amp_b2 = 0.007 + 0.032 * (0.55 * abs_load + 0.45 * pwm_norm) + 0.010 * knee_step
     amp_b3 = 0.004 + 0.018 * (0.4 * v_norm + 0.6 * (abs_load ** 1.2)) + 0.008 * knee_step + 0.004 * tcms.in_tunnel
     amp_b4 = 0.002 + 0.010 * (0.5 * abs_load + 0.5 * pwm_norm) + 0.005 * knee_step
 
+    # Niewielka asymetria między W1 (TC1) i W2 (TC2) w pojeździe 2-węzłowym
     node_gain = 1.0 if node_id == "W1" else 0.94
 
     f_harm = np.clip(14.0 * tcms.f_pwm_hz, 12_000.0, 48_000.0)
@@ -278,66 +284,78 @@ def simulate_node_signals(
         + amp_b4 * np.sin(2.0 * np.pi * 515_000.0 * t + ph[3])
     )
     hvac_sig = (0.008 + 0.022 * tcms.hvac_load) * np.sin(2.0 * np.pi * 36_000.0 * t + ph[4])
-    tunnel_refl = 0.005 * tcms.in_tunnel * np.sin(2.0 * np.pi * 195_000.0 * t + ph[2])
+    tunnel_refl = 0.006 * tcms.in_tunnel * np.sin(2.0 * np.pi * 195_000.0 * t + ph[2])
 
-    ch1 += node_gain * (1.00 * drive + 0.35 * hvac_sig + 0.35 * tunnel_refl)
-    ch2 += node_gain * (0.60 * drive + 0.52 * hvac_sig + 0.25 * tunnel_refl)
+    ch1 += node_gain * (1.00 * drive + 0.35 * hvac_sig + 0.40 * tunnel_refl)
+    ch2 += node_gain * (0.64 * drive + 0.55 * hvac_sig + 0.30 * tunnel_refl)
+    ch3 += node_gain * (0.52 * drive + 0.30 * hvac_sig + 0.65 * tunnel_refl)
+    ch4 += 0.06 * drive + 0.70 * hvac_sig + (0.009 * tcms.in_tunnel) * np.sin(2.0 * np.pi * 330_000.0 * t + ph[1])
 
+    # Wstrzykiwanie scenariuszy S03-S10
     if mode == "filter_degrad" and node_id == "W1":
-        # S03/S08: wzrost prądu CM na wiązce CH1 (dominacja CH1 nad CH2)
+        # S03/S08: wzrost prądu CM na pigtailu CH1 i polu CH3 w paśmie 150-650 kHz
         cm_fault = severity * (
-            0.052 * np.sin(2.0 * np.pi * 265_000.0 * t + rng.uniform(0, 2 * np.pi))
-            + 0.045 * np.sin(2.0 * np.pi * 520_000.0 * t + rng.uniform(0, 2 * np.pi))
+            0.050 * np.sin(2.0 * np.pi * 265_000.0 * t + rng.uniform(0, 2 * np.pi))
+            + 0.044 * np.sin(2.0 * np.pi * 520_000.0 * t + rng.uniform(0, 2 * np.pi))
             + rng.normal(0.0, 0.012, n)
         )
-        ch1 += 1.25 * cm_fault
-        ch2 += 0.25 * cm_fault
+        ch1 += 1.15 * cm_fault
+        ch2 += 0.45 * cm_fault
+        ch3 += 0.85 * cm_fault
+        ch4 += 0.04 * cm_fault
 
     elif mode == "bonding_degrad" and node_id == "W1":
-        # S04 (widoczne): degradacja ekranu/bondingu -> wyraźny skok CH2 nad CH1
+        # S04 (widoczne): degradacja taśmy bondingu -> skok CH2 i nieszczelność CH3
         bond_fault = severity * (
-            0.050 * np.sin(2.0 * np.pi * 115_000.0 * t + rng.uniform(0, 2 * np.pi))
-            + 0.042 * np.sin(2.0 * np.pi * 340_000.0 * t + rng.uniform(0, 2 * np.pi))
+            0.048 * np.sin(2.0 * np.pi * 115_000.0 * t + rng.uniform(0, 2 * np.pi))
+            + 0.040 * np.sin(2.0 * np.pi * 340_000.0 * t + rng.uniform(0, 2 * np.pi))
             + rng.normal(0.0, 0.010, n)
         )
-        ch2 += 1.35 * bond_fault
-        ch1 += 0.20 * bond_fault
+        ch2 += 1.25 * bond_fault
+        ch3 += 0.90 * bond_fault
+        ch1 += 0.30 * bond_fault
 
     elif mode == "wrong_side_shield":
-        # S04 (niewykrywalne): nieszczelność obudowy lub uszkodzenie ścieżki poza CH1/CH2
+        # S04 (niewykrywalne): uszkodzenie ekranu po drugiej stronie kabla / wózka.
+        # Fizycznie lokalny czujnik po przeciwnej stronie nie widzi zmiany pola/prądu.
         pass
 
     elif mode == "external_rf":
-        # S05: obce zakłócenie z sieci/innego pojazdu -> wspólny skok CH1 i CH2 w W1 i W2
-        ext_rf = 0.095 * np.sin(2.0 * np.pi * 310_000.0 * t + rng.uniform(0, 2 * np.pi))
-        ext_rf += 0.038 * np.sin(2.0 * np.pi * 620_000.0 * t + rng.uniform(0, 2 * np.pi))
-        ch1 += 1.00 * ext_rf
-        ch2 += 0.72 * ext_rf
+        # S05: obcy nadajnik / inny pociąg (dominuje na CH4 oraz w obu węzłach W1/W2)
+        ext_rf = 0.13 * np.sin(2.0 * np.pi * 310_000.0 * t + rng.uniform(0, 2 * np.pi))
+        ext_rf += 0.04 * np.sin(2.0 * np.pi * 620_000.0 * t + rng.uniform(0, 2 * np.pi))
+        ch4 += 1.00 * ext_rf
+        ch3 += 0.40 * ext_rf
+        ch1 += 0.28 * ext_rf
+        ch2 += 0.22 * ext_rf
 
     elif mode == "tunnel_shift":
-        # S06: zmiana sprzężenia z infrastrukturą / tunelem -> wspólna zmiana na W1/W2 i CH1/CH2
-        env = 0.065 * np.sin(2.0 * np.pi * 290_000.0 * t + rng.uniform(0, 2 * np.pi))
-        env += 0.035 * np.sin(2.0 * np.pi * 460_000.0 * t + rng.uniform(0, 2 * np.pi))
-        ch1 += 1.00 * env
-        ch2 += 0.62 * env
+        # S06: zmiana odbić w tunelu / infrastrukturze (równoległa zmiana na CH4 i W1/W2)
+        env = 0.055 * np.sin(2.0 * np.pi * 290_000.0 * t + rng.uniform(0, 2 * np.pi))
+        env += 0.032 * np.sin(2.0 * np.pi * 460_000.0 * t + rng.uniform(0, 2 * np.pi))
+        ch4 += 0.95 * env
+        ch3 += 0.65 * env
+        ch1 += 0.45 * env
+        ch2 += 0.40 * env
 
     elif mode == "sensor_clip_ch2" and node_id == "W1":
-        # S07: nasycenie ADC na CH2 od silnego prądu niskoczęstotliwościowego
+        # S07: nasycenie ADC na CH2 od silnego prądu niskoczęstotliwościowego na taśmie bondingu
         ch2 = 1.4 * ch2 + 0.98 * np.sin(2.0 * np.pi * 1_500.0 * t) + 0.32
 
     elif mode == "sensor_dead_ch1" and node_id == "W1":
-        # S07: przerwa toru pomiarowego CH1 (poniżej progu szumu własnego)
+        # S07: przerwa toru pomiarowego CH1 (sygnał poniżej progu szumu własnego)
         ch1 = rng.normal(0.0, 0.00025, n)
 
     elif mode == "sensor_stuck_no_tcms_corr" and node_id == "W1":
-        # S07: zawieszony czujnik CH1 (poprawny RMS, brak nasycenia, ale brak korelacji z TCMS)
+        # S07: zawieszony czujnik CH1 — poprawny RMS i brak nasycenia, ale brak korelacji z TCMS
         ch1 = rng.normal(0.0, 0.024, n) + 0.014 * np.sin(2.0 * np.pi * 65_000.0 * t)
 
     elif mode == "out_of_band_hf":
-        # S10: emisja >800 kHz wytłumiona przez filtr antyaliasingowy przed ADC
+        # S10: emisja 4.5 MHz (> 800 kHz). Sprzętowy filtr antyaliasingowy przed ADC (f_c = 800 kHz)
+        # tłumi sygnał poniżej poziomu kwantyzacji, więc dla ADC 2 MS/s jest niewidoczna.
         pass
 
-    signals = np.vstack([ch1, ch2])
+    signals = np.vstack([ch1, ch2, ch3, ch4])
     return np.clip(signals, -DSP_CONFIG["adc_full_scale"], DSP_CONFIG["adc_full_scale"])
 
 
@@ -354,32 +372,25 @@ def compute_psd(signal: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def extract_node_features(signals: np.ndarray) -> dict:
-    """Pipeline DSP Edge dla 2 kanałów: PSD -> 4 podpasma x 2 kanały + relacja CH1-CH2 + sanity."""
-    band_energies_db = np.zeros((2, len(CONFIG_BANDS := DSP_CONFIG["bands_khz"])), dtype=float)
+    """Pipeline DSP Edge: PSD -> 4 podpasma x 4 kanały + sanity + crest factor."""
+    band_energies_db = np.zeros((4, len(DSP_CONFIG["bands_khz"])), dtype=float)
     rms = np.sqrt(np.mean(signals ** 2, axis=1))
     clip_ratio = np.mean(np.abs(signals) >= 0.98 * DSP_CONFIG["adc_full_scale"], axis=1)
     crest_factor = np.max(np.abs(signals), axis=1) / np.maximum(rms, 1e-12)
 
-    for ch in range(2):
+    for ch in range(4):
         freqs, psd = compute_psd(signals[ch])
         df = freqs[1] - freqs[0]
-        for b_idx, (_, (f_lo, f_hi)) in enumerate(CONFIG_BANDS.items()):
+        for b_idx, (_, (f_lo, f_hi)) in enumerate(DSP_CONFIG["bands_khz"].items()):
             mask = (freqs >= f_lo) & (freqs < f_hi)
             energy = float(np.sum(psd[mask]) * df)
             band_energies_db[ch, b_idx] = 10.0 * np.log10(max(energy, 1e-14))
 
-    ch1_hf_db = float(np.mean(band_energies_db[0, 2:]))
-    ch2_hf_db = float(np.mean(band_energies_db[1, 2:]))
-    ratio_ch1_ch2_hf = ch1_hf_db - ch2_hf_db
-    # 9 cech: CH1 (4 podpasma), CH2 (4 podpasma), relacja CH1-CH2 [dB]
-    emc_vec = np.append(band_energies_db.ravel(), ratio_ch1_ch2_hf)
-
     return {
-        "emc_vec": emc_vec,
-        "band_energies_db": band_energies_db,
-        "ch1_hf_db": ch1_hf_db,
-        "ch2_hf_db": ch2_hf_db,
-        "ratio_ch1_ch2_hf": ratio_ch1_ch2_hf,
+        "emc_vec": band_energies_db[:3, :].ravel(),   # 12 cech (CH1-CH3 x B1-B4)
+        "band_energies_db": band_energies_db,          # (4, 4)
+        "ch1_hf_db": float(np.mean(band_energies_db[0, 2:])),
+        "ch4_hf_db": float(np.mean(band_energies_db[3, 2:])),
         "rms": rms,
         "clip_ratio": clip_ratio,
         "crest_factor": crest_factor,
@@ -397,19 +408,22 @@ def simulate_vehicle_step(
     sw_override = f"{profile.sw_version}-NEXT" if mode == "sw_update" else None
     tcms = sample_tcms_context(rng, profile, force_tunnel=force_tunnel, sw_override=sw_override)
 
-    ext_w1 = extract_node_features(simulate_node_signals(rng, profile, tcms, "W1", mode=mode, severity=severity))
+    sig_w1 = simulate_node_signals(rng, profile, tcms, node_id="W1", mode=mode, severity=severity)
+    ext_w1 = extract_node_features(sig_w1)
+
     ext_w2 = None
     if profile.num_nodes >= 2:
-        ext_w2 = extract_node_features(simulate_node_signals(rng, profile, tcms, "W2", mode=mode, severity=severity))
+        sig_w2 = simulate_node_signals(rng, profile, tcms, node_id="W2", mode=mode, severity=severity)
+        ext_w2 = extract_node_features(sig_w2)
 
     return tcms, ext_w1, ext_w2
 
 
 # =============================================================================
-# 3. WSPÓLNA BRAMKA FIZYCZNA, WATCHDOG TCMS ORAZ BUFOR KOŁOWY RAM
+# 3. WSPÓLNA BRAMKA FIZYCZNA + BUFOR KOŁOWY RAM
 # =============================================================================
 class EventRingBuffer:
-    """Symuluje lokalny bufor kołowy RAM (zapis 0.8 MB/węzeł tylko przy zdarzeniu)."""
+    """Symuluje lokalny bufor kołowy RAM (zapis trwały 1.6 MB tylko przy zdarzeniu)."""
 
     def __init__(self, profile: VehicleProfile, capacity_windows: int = 10) -> None:
         self.profile = profile
@@ -428,7 +442,7 @@ class EventRingBuffer:
             self.events_dumped += 1
 
     def data_budget_summary(self, simulated_days: float = 1.0) -> dict:
-        raw_gb_per_h = 28.8 * self.profile.num_nodes
+        raw_gb_per_h = 57.6 * self.profile.num_nodes
         feat_mb_day = self.profile.features_mb_per_day_per_node * self.profile.num_nodes
         dumps_mb = round(self.events_dumped * self.profile.event_dump_mb, 2)
         return {
@@ -455,6 +469,7 @@ class TcmsCorrelationWatchdog:
         self._ch1_lf_db.clear()
 
     def update_and_check(self, tcms: TcmsContext, ext_w1: dict) -> bool:
+        """Zwraca True jeśli korelacja z TCMS jest OK (lub okno jeszcze niepełne/stałe obciążenie)."""
         self._loads.append(abs(float(tcms.load_norm)))
         ch1_lf_db = float(np.mean(ext_w1["band_energies_db"][0, 0:2]))
         self._ch1_lf_db.append(ch1_lf_db)
@@ -470,7 +485,9 @@ class TcmsCorrelationWatchdog:
             return False
 
         corr = float(np.corrcoef(loads_arr, sig_arr)[0, 1])
-        return not (np.isnan(corr) or corr < self.min_corr)
+        if np.isnan(corr) or corr < self.min_corr:
+            return False
+        return True
 
 
 def check_physics_gate(
@@ -479,22 +496,26 @@ def check_physics_gate(
     ext_w1: dict,
     ext_w2: dict | None,
     ch1_expected_hf: float,
-    ch2_expected_hf: float,
+    ch4_expected_hf: float,
     w2_expected_hf: float | None,
 ) -> tuple[str | None, str]:
-    """Wspólna bramka jakości i niejednoznaczności S09 -> S07 -> S05/S06 (bez sond E/H)."""
+    """Wspólna bramka jakości i niejednoznaczności S09 -> S07 -> S05/S06."""
+    # Priorytet 0: S09 (zmiana wersji SW w TCMS względem zamrożonej bazy)
     if tcms.sw_version != profile.sw_version:
         return STATUS_AMBIGUOUS, "S09_SW_VERSION_MISMATCH"
 
-    if np.any(ext_w1["clip_ratio"] > DSP_CONFIG["clip_ratio_limit"]) or np.any(
-        ext_w1["rms"] < DSP_CONFIG["rms_min_limit"]
+    # Priorytet 1: S07 (sanity checks CH1-CH3: nasycenie LF lub przerwa toru)
+    if np.any(ext_w1["clip_ratio"][:3] > DSP_CONFIG["clip_ratio_limit"]) or np.any(
+        ext_w1["rms"][:3] < DSP_CONFIG["rms_min_limit"]
     ):
         return STATUS_FAULT, "S07_SANITY_FAIL"
 
+    # Priorytet 2: S05/S06 (dominacja CH4 lub zgodny skok w obu węzłach W1 i W2 wg PTP)
     ch1_delta = ext_w1["ch1_hf_db"] - ch1_expected_hf
-    ch2_delta = ext_w1["ch2_hf_db"] - ch2_expected_hf
+    ch4_delta = ext_w1["ch4_hf_db"] - ch4_expected_hf
+    if ch4_delta > DSP_CONFIG["ext_ch4_delta_db"] and (ch4_delta - ch1_delta) > DSP_CONFIG["ext_ch4_dom_db"]:
+        return STATUS_AMBIGUOUS, "S05_EXTERNAL_CH4_DOMINANCE"
 
-    # Pojazdy 2-węzłowe (EZT, Metro): wspólny skok W1 i W2 w oknie PTP 100 ms = zakłócenie zewnętrzne/tunel
     if ext_w2 is not None and w2_expected_hf is not None:
         w2_delta = ext_w2["ch1_hf_db"] - w2_expected_hf
         if (
@@ -503,14 +524,6 @@ def check_physics_gate(
             and abs(ch1_delta - w2_delta) < DSP_CONFIG["w2_sync_diff_db"]
         ):
             return STATUS_AMBIGUOUS, "S05_S06_W1_W2_COMMON_MODE"
-    else:
-        # Pojazd 1-węzłowy (Tramwaj): równoczesny, niespecyficzny skok CH1 i CH2 o zbliżonej wielkości
-        if (
-            ch1_delta > DSP_CONFIG["single_node_cm_delta_db"]
-            and ch2_delta > DSP_CONFIG["single_node_cm_delta_db"]
-            and abs(ch1_delta - ch2_delta) < DSP_CONFIG["single_node_cm_diff_db"]
-        ):
-            return STATUS_AMBIGUOUS, "S05_S06_COMMON_CH1_CH2_JUMP"
 
     return None, "VALID_SIGNAL"
 
@@ -529,7 +542,7 @@ class KMeansMahalanobisCusumDetector:
         self.tcms_scaler = StandardScaler()
         self.kmeans = KMeans(n_clusters=n_clusters, n_init=10, random_state=DSP_CONFIG["seed"])
         self.cluster_models: dict[int, dict] = {}
-        self.tau_point = 7.5
+        self.tau_point = 8.0
         self.cusum_k = 1.0
         self.cusum_h = 8.0
         self.cusum_state = 0.0
@@ -538,7 +551,7 @@ class KMeansMahalanobisCusumDetector:
     def reset_state(self) -> None:
         self.cusum_state = 0.0
 
-    def fit(self, x_tcms_tr: np.ndarray, y_emc_tr: np.ndarray, w2_tr: np.ndarray | None,
+    def fit(self, x_tcms_tr: np.ndarray, y_emc_tr: np.ndarray, ch4_tr: np.ndarray, w2_tr: np.ndarray | None,
             x_tcms_val: np.ndarray, y_emc_val: np.ndarray) -> None:
         x_scaled = self.tcms_scaler.fit_transform(x_tcms_tr)
         labels = self.kmeans.fit_predict(x_scaled)
@@ -552,10 +565,11 @@ class KMeansMahalanobisCusumDetector:
                 "mean": mean,
                 "inv_cov": np.linalg.inv(cov),
                 "ch1_hf_mean": float(np.mean(sub_y[:, 2:4])),
-                "ch2_hf_mean": float(np.mean(sub_y[:, 6:8])),
+                "ch4_hf_mean": float(np.mean(ch4_tr[mask])),
                 "w2_hf_mean": float(np.mean(w2_tr[mask])) if w2_tr is not None else None,
             }
 
+        # Uczciwa kalibracja progów na wydzielonym zbiorze walidacyjnym
         val_labels = self.kmeans.predict(self.tcms_scaler.transform(x_tcms_val))
         dm_vals, res_hf_vals = [], []
         for i, cid in enumerate(val_labels):
@@ -577,7 +591,7 @@ class KMeansMahalanobisCusumDetector:
         m = self.cluster_models[cid]
 
         gate_status, gate_reason = check_physics_gate(
-            self.profile, tcms, ext_w1, ext_w2, m["ch1_hf_mean"], m["ch2_hf_mean"], m["w2_hf_mean"]
+            self.profile, tcms, ext_w1, ext_w2, m["ch1_hf_mean"], m["ch4_hf_mean"], m["w2_hf_mean"]
         )
         diff = ext_w1["emc_vec"] - m["mean"]
         dm = float(np.sqrt(diff.T @ m["inv_cov"] @ diff))
@@ -607,7 +621,7 @@ class KMeansMahalanobisCusumDetector:
 
 
 class IsolationForestDetector:
-    """Model B (ML #1): Isolation Forest na [cechy 2xHFCT + TCMS] (punktowy, bez CUSUM)."""
+    """Model B (ML #1): Isolation Forest na [cechy EMC + TCMS] (punktowy, bez CUSUM)."""
 
     name = "Isolation Forest (ML punktowy)"
 
@@ -615,33 +629,35 @@ class IsolationForestDetector:
         self.profile = profile
         self.scaler = StandardScaler()
         self.iforest = IsolationForest(
-            n_estimators=100, contamination=0.01, random_state=DSP_CONFIG["seed"]
+            n_estimators=100,
+            contamination=0.01,
+            random_state=DSP_CONFIG["seed"],
         )
         self.ch1_global_mean = 0.0
-        self.ch2_global_mean = 0.0
+        self.ch4_global_mean = 0.0
         self.w2_global_mean: float | None = None
-        self.score_offset = 0.05
         self.tau_score = 0.2
 
     def reset_state(self) -> None:
         pass
 
-    def fit(self, x_tcms_tr: np.ndarray, y_emc_tr: np.ndarray, w2_tr: np.ndarray | None,
+    def fit(self, x_tcms_tr: np.ndarray, y_emc_tr: np.ndarray, ch4_tr: np.ndarray, w2_tr: np.ndarray | None,
             x_tcms_val: np.ndarray, y_emc_val: np.ndarray) -> None:
         joint_tr = np.hstack([y_emc_tr, x_tcms_tr])
         self.iforest.fit(self.scaler.fit_transform(joint_tr))
         self.ch1_global_mean = float(np.mean(y_emc_tr[:, 2:4]))
-        self.ch2_global_mean = float(np.mean(y_emc_tr[:, 6:8]))
+        self.ch4_global_mean = float(np.mean(ch4_tr))
         self.w2_global_mean = float(np.mean(w2_tr)) if w2_tr is not None else None
 
         joint_val = np.hstack([y_emc_val, x_tcms_val])
         val_scores = -self.iforest.decision_function(self.scaler.transform(joint_val))
+        # Przesunięcie na dodatnią skalę >= 0.05 dla czytelnego ratio
         self.score_offset = float(max(0.0, -np.min(val_scores)) + 0.05)
         self.tau_score = float(np.percentile(val_scores + self.score_offset, 99.0) * 1.25)
 
     def predict_step(self, tcms: TcmsContext, ext_w1: dict, ext_w2: dict | None) -> dict:
         gate_status, gate_reason = check_physics_gate(
-            self.profile, tcms, ext_w1, ext_w2, self.ch1_global_mean, self.ch2_global_mean, self.w2_global_mean
+            self.profile, tcms, ext_w1, ext_w2, self.ch1_global_mean, self.ch4_global_mean, self.w2_global_mean
         )
         joint = np.hstack([ext_w1["emc_vec"], tcms.to_feature_vector(self.profile)]).reshape(1, -1)
         raw_score = float(-self.iforest.decision_function(self.scaler.transform(joint))[0] + self.score_offset)
@@ -660,7 +676,7 @@ class IsolationForestDetector:
 
 
 class MlpResidualCusumDetector:
-    """Model C (ML #2): Sieć MLP uczy się ciągłej mapy TCMS -> zdrowe 2xHFCT + zamrożony CUSUM."""
+    """Model C (ML #2): Sieć MLP uczy się ciągłej mapy TCMS -> zdrowe widmo EMC + zamrożony CUSUM."""
 
     name = "MLP (TCMS->EMC) + CUSUM (Hybryda)"
 
@@ -669,11 +685,23 @@ class MlpResidualCusumDetector:
         self.x_scaler = StandardScaler()
         self.y_scaler = StandardScaler()
         self.mlp = MLPRegressor(
-            hidden_layer_sizes=(24, 12), activation="relu", solver="lbfgs",
-            alpha=0.05, max_iter=600, random_state=DSP_CONFIG["seed"],
+            hidden_layer_sizes=(24, 12),
+            activation="relu",
+            solver="lbfgs",
+            alpha=0.05,
+            max_iter=600,
+            random_state=DSP_CONFIG["seed"],
+        )
+        self.ch4_mlp = MLPRegressor(
+            hidden_layer_sizes=(12, 6),
+            activation="relu",
+            solver="lbfgs",
+            alpha=0.05,
+            max_iter=400,
+            random_state=DSP_CONFIG["seed"],
         )
         self.w2_mlp: MLPRegressor | None = None
-        self.res_std = np.ones(9)
+        self.res_std = np.ones(12)
         self.tau_point = 3.5
         self.cusum_k = 0.8
         self.cusum_h = 6.0
@@ -687,17 +715,22 @@ class MlpResidualCusumDetector:
         self.point_streak = 0
         self.tcms_watchdog.reset()
 
-    def fit(self, x_tcms_tr: np.ndarray, y_emc_tr: np.ndarray, w2_tr: np.ndarray | None,
+    def fit(self, x_tcms_tr: np.ndarray, y_emc_tr: np.ndarray, ch4_tr: np.ndarray, w2_tr: np.ndarray | None,
             x_tcms_val: np.ndarray, y_emc_val: np.ndarray) -> None:
         xs_tr = self.x_scaler.fit_transform(x_tcms_tr)
         ys_tr = self.y_scaler.fit_transform(y_emc_tr)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", category=ConvergenceWarning)
             self.mlp.fit(xs_tr, ys_tr)
+            self.ch4_mlp.fit(xs_tr, ch4_tr)
             if w2_tr is not None:
                 self.w2_mlp = MLPRegressor(
-                    hidden_layer_sizes=(12, 6), activation="relu", solver="lbfgs",
-                    alpha=0.05, max_iter=400, random_state=DSP_CONFIG["seed"],
+                    hidden_layer_sizes=(12, 6),
+                    activation="relu",
+                    solver="lbfgs",
+                    alpha=0.05,
+                    max_iter=400,
+                    random_state=DSP_CONFIG["seed"],
                 )
                 self.w2_mlp.fit(xs_tr, w2_tr)
 
@@ -718,12 +751,12 @@ class MlpResidualCusumDetector:
     def predict_step(self, tcms: TcmsContext, ext_w1: dict, ext_w2: dict | None) -> dict:
         xs = self.x_scaler.transform(tcms.to_feature_vector(self.profile).reshape(1, -1))
         y_pred = self.y_scaler.inverse_transform(self.mlp.predict(xs))[0]
-        ch1_exp_hf = float(np.mean(y_pred[2:4]))
-        ch2_exp_hf = float(np.mean(y_pred[6:8]))
+        ch4_exp = float(self.ch4_mlp.predict(xs)[0])
         w2_exp = float(self.w2_mlp.predict(xs)[0]) if self.w2_mlp is not None else None
+        ch1_exp_hf = float(np.mean(y_pred[2:4]))
 
         gate_status, gate_reason = check_physics_gate(
-            self.profile, tcms, ext_w1, ext_w2, ch1_exp_hf, ch2_exp_hf, w2_exp
+            self.profile, tcms, ext_w1, ext_w2, ch1_exp_hf, ch4_exp, w2_exp
         )
         res_db = ext_w1["emc_vec"] - y_pred
         d_res = float(np.sqrt(np.mean((res_db / self.res_std) ** 2)))
@@ -734,23 +767,32 @@ class MlpResidualCusumDetector:
             "S07_SANITY_FAIL",
         ):
             return {
-                "status": gate_status, "reason": gate_reason,
+                "status": gate_status,
+                "reason": gate_reason,
                 "score_ratio": max(d_res / self.tau_point, self.cusum_state / self.cusum_h),
-                "d_res": d_res, "cusum": self.cusum_state, "residuals_db": res_db,
+                "d_res": d_res,
+                "cusum": self.cusum_state,
+                "residuals_db": res_db,
             }
 
         if not self.tcms_watchdog.update_and_check(tcms, ext_w1):
             return {
-                "status": STATUS_FAULT, "reason": "S07_TCMS_CORRELATION_LOST",
+                "status": STATUS_FAULT,
+                "reason": "S07_TCMS_CORRELATION_LOST",
                 "score_ratio": max(d_res / self.tau_point, self.cusum_state / self.cusum_h),
-                "d_res": d_res, "cusum": self.cusum_state, "residuals_db": res_db,
+                "d_res": d_res,
+                "cusum": self.cusum_state,
+                "residuals_db": res_db,
             }
 
         if gate_status is not None:
             return {
-                "status": gate_status, "reason": gate_reason,
+                "status": gate_status,
+                "reason": gate_reason,
                 "score_ratio": max(d_res / self.tau_point, self.cusum_state / self.cusum_h),
-                "d_res": d_res, "cusum": self.cusum_state, "residuals_db": res_db,
+                "d_res": d_res,
+                "cusum": self.cusum_state,
+                "residuals_db": res_db,
             }
 
         self.cusum_state = max(0.0, self.cusum_state + (res_hf - self.cusum_k))
@@ -773,6 +815,7 @@ class MlpResidualCusumDetector:
 # 4B. EKSPORT WAG NA EMC-EDGE (JETSON / CPU) + LEKKI RUNTIME NUMPY (ZERO SKLEARN)
 # =============================================================================
 def _pack_mlp_arrays(arrays: dict[str, np.ndarray], prefix: str, mlp: MLPRegressor) -> None:
+    """Zapisuje wagi i biasy warstw MLPRegressor jako tablice float32."""
     arrays[f"{prefix}_n_layers"] = np.array([len(mlp.coefs_)], dtype=np.int32)
     for idx, (w, b) in enumerate(zip(mlp.coefs_, mlp.intercepts_)):
         arrays[f"{prefix}_W{idx}"] = np.asarray(w, dtype=np.float32)
@@ -780,6 +823,7 @@ def _pack_mlp_arrays(arrays: dict[str, np.ndarray], prefix: str, mlp: MLPRegress
 
 
 def _forward_relu(x_in: np.ndarray, weights: dict[str, np.ndarray], prefix: str) -> np.ndarray:
+    """Wykonuje deterministyczny forward pass MLP (ReLU w warstwach ukrytych) w czystym NumPy."""
     n_layers = int(weights[f"{prefix}_n_layers"][0])
     h = np.asarray(x_in, dtype=np.float32)
     for idx in range(n_layers):
@@ -790,7 +834,7 @@ def _forward_relu(x_in: np.ndarray, weights: dict[str, np.ndarray], prefix: str)
 
 
 def export_mlp_edge_bundle(det: MlpResidualCusumDetector, models_dir: str) -> dict:
-    """Eksportuje model MLP+CUSUM (2 kanały HFCT) do .npz oraz manifestu SHA-256."""
+    """Eksportuje model MLP+CUSUM do lekkiego pliku wag .npz oraz manifestu JSON z SHA-256."""
     os.makedirs(models_dir, exist_ok=True)
     pid = det.profile.profile_id
     weights_filename = f"{pid}_l1_weights.npz"
@@ -810,6 +854,7 @@ def export_mlp_edge_bundle(det: MlpResidualCusumDetector, models_dir: str) -> di
         "has_w2": np.array([1 if det.w2_mlp is not None else 0], dtype=np.int32),
     }
     _pack_mlp_arrays(arrays, "mlp", det.mlp)
+    _pack_mlp_arrays(arrays, "ch4", det.ch4_mlp)
     if det.w2_mlp is not None:
         _pack_mlp_arrays(arrays, "w2", det.w2_mlp)
 
@@ -822,7 +867,6 @@ def export_mlp_edge_bundle(det: MlpResidualCusumDetector, models_dir: str) -> di
     manifest = {
         "vehicle_profile": pid,
         "display_name": det.profile.display_name,
-        "sensor_config": "2xHFCT (CH1 CM + CH2 ekran/bonding, bez sond E/H)",
         "baseline_version": det.profile.baseline_version,
         "calibrated_tcms_sw": det.profile.sw_version,
         "edge_platform": det.profile.hardware_target.edge_platform,
@@ -834,7 +878,7 @@ def export_mlp_edge_bundle(det: MlpResidualCusumDetector, models_dir: str) -> di
         "dtype": "float32",
         "process_architecture": {
             "process_1_realtime_l1": "CPU watchdog (deterministyczny, zero sklearn)",
-            "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 0.8 MB/węzeł)",
+            "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 1.6 MB, Etap II)",
         },
     }
     with open(manifest_path, "w", encoding="utf-8") as fh:
@@ -882,21 +926,22 @@ class StandaloneEdgeRuntime:
         self.point_streak = 0
         self.tcms_watchdog.reset()
 
-    def predict_expected_emc(self, tcms: TcmsContext) -> tuple[np.ndarray, float | None]:
+    def predict_expected_emc(self, tcms: TcmsContext) -> tuple[np.ndarray, float, float | None]:
+        """Zwraca (y_pred_db, ch4_exp_db, w2_exp_db) w czystym NumPy."""
         x_raw = tcms.to_feature_vector(self.profile).astype(np.float32)
         xs = (x_raw - self.x_mean) / self.x_scale
         y_scaled = _forward_relu(xs, self._weights, "mlp")
         y_pred = y_scaled * self.y_scale + self.y_mean
+        ch4_exp = float(_forward_relu(xs, self._weights, "ch4").reshape(-1)[0])
         w2_exp = float(_forward_relu(xs, self._weights, "w2").reshape(-1)[0]) if self.has_w2 else None
-        return y_pred, w2_exp
+        return y_pred, ch4_exp, w2_exp
 
     def predict_step(self, tcms: TcmsContext, ext_w1: dict, ext_w2: dict | None) -> dict:
-        y_pred, w2_exp = self.predict_expected_emc(tcms)
+        y_pred, ch4_exp, w2_exp = self.predict_expected_emc(tcms)
         ch1_exp_hf = float(np.mean(y_pred[2:4]))
-        ch2_exp_hf = float(np.mean(y_pred[6:8]))
 
         gate_status, gate_reason = check_physics_gate(
-            self.profile, tcms, ext_w1, ext_w2, ch1_exp_hf, ch2_exp_hf, w2_exp
+            self.profile, tcms, ext_w1, ext_w2, ch1_exp_hf, ch4_exp, w2_exp
         )
         res_db = ext_w1["emc_vec"] - y_pred
         d_res = float(np.sqrt(np.mean((res_db / self.res_std) ** 2)))
@@ -907,23 +952,35 @@ class StandaloneEdgeRuntime:
             "S07_SANITY_FAIL",
         ):
             return {
-                "status": gate_status, "reason": gate_reason,
+                "status": gate_status,
+                "reason": gate_reason,
                 "score_ratio": max(d_res / self.tau_point, self.cusum_state / self.cusum_h),
-                "d_res": d_res, "cusum": self.cusum_state, "residuals_db": res_db, "y_pred_db": y_pred,
+                "d_res": d_res,
+                "cusum": self.cusum_state,
+                "residuals_db": res_db,
+                "y_pred_db": y_pred,
             }
 
         if not self.tcms_watchdog.update_and_check(tcms, ext_w1):
             return {
-                "status": STATUS_FAULT, "reason": "S07_TCMS_CORRELATION_LOST",
+                "status": STATUS_FAULT,
+                "reason": "S07_TCMS_CORRELATION_LOST",
                 "score_ratio": max(d_res / self.tau_point, self.cusum_state / self.cusum_h),
-                "d_res": d_res, "cusum": self.cusum_state, "residuals_db": res_db, "y_pred_db": y_pred,
+                "d_res": d_res,
+                "cusum": self.cusum_state,
+                "residuals_db": res_db,
+                "y_pred_db": y_pred,
             }
 
         if gate_status is not None:
             return {
-                "status": gate_status, "reason": gate_reason,
+                "status": gate_status,
+                "reason": gate_reason,
                 "score_ratio": max(d_res / self.tau_point, self.cusum_state / self.cusum_h),
-                "d_res": d_res, "cusum": self.cusum_state, "residuals_db": res_db, "y_pred_db": y_pred,
+                "d_res": d_res,
+                "cusum": self.cusum_state,
+                "residuals_db": res_db,
+                "y_pred_db": y_pred,
             }
 
         self.cusum_state = max(0.0, self.cusum_state + (res_hf - self.cusum_k))
@@ -944,27 +1001,31 @@ class StandaloneEdgeRuntime:
 
 
 # =============================================================================
-# 5. REGUŁOWE L2 (RELACJA CH1/CH2) + DYNAMICZNY RAPORT UTRZYMANIOWY JSON
+# 5. REGUŁOWE L2 + DYNAMICZNY RAPORT UTRZYMANIOWY JSON
 # =============================================================================
 def infer_l2_hypothesis(residuals_db: np.ndarray) -> tuple[str, str]:
-    """Prosta diagnostyka L2 z 9 rezyduów dB (CH1, CH2, relacja CH1-CH2)."""
+    """Prosta diagnostyka L2 z 12 rezyduów dB (CH1-CH3 x 4 podpasma)."""
+    ch_means = [
+        float(np.mean(residuals_db[0:4])),   # CH1 pigtail ekranu
+        float(np.mean(residuals_db[4:8])),   # CH2 bonding
+        float(np.mean(residuals_db[8:12])),  # CH3 sonda H/E
+    ]
     ch1_hf = float(np.mean(residuals_db[2:4]))
     ch2_mid = float(np.mean(residuals_db[5:7]))
-    ratio_res = float(residuals_db[8])
 
-    if ratio_res >= 1.5 or ch1_hf >= ch2_mid + 1.5:
+    if ch1_hf >= ch_means[1] + 1.5:
         return (
-            "CH1 (HFCT wiązka CM) vs CH2 (ekran/bonding)",
-            "Hipoteza L2: wzrost CM na CH1 i relacji CH1/CH2 (bez pom. we/wy) — inspekcja filtra CM / ekranu.",
+            "CH1 (HFCT pigtail ekranu TC1) + CH3 (H/E)",
+            "Hipoteza L2: wzrost CM w 150-800 kHz na CH1 (bez pom. tłumienia we/wy) — inspekcja filtra CM / ekranu.",
         )
-    if ch2_mid > ch1_hf + 1.5:
+    if ch2_mid > ch1_hf:
         return (
-            "CH2 (HFCT/Rogowski ekran/bonding)",
-            "Hipoteza L2: dominujący wzrost na CH2 — podejrzenie degradacji ekranu lub taśmy bondingu.",
+            "CH2 (taśma bondingu) + CH3 (H/E)",
+            "Hipoteza L2: wzrost w CH2/CH3 — podejrzenie korozji lub poluzowania połączenia wyrównawczego (bonding).",
         )
     return (
-        "CH1 + CH2 (niejednoznaczne L2)",
-        "Hipoteza L2: równoległa zmiana obu kanałów — wymagana weryfikacja serwisowa P1/P2.",
+        "CH1-CH3 (wielokanałowa)",
+        "Hipoteza L2: rozlana zmiana widma — wymagana weryfikacja serwisowa P1/P2.",
     )
 
 
@@ -984,11 +1045,11 @@ def build_maintenance_report(
         "vehicle_profile": profile.display_name,
         "supply": profile.supply_label,
         "nodes_count": profile.num_nodes,
-        "timestamp_utc": "2026-12-12T14:55:00Z",
+        "timestamp_utc": "2026-12-12T10:45:00Z",
         "sw_config_version": {
             "tcms_sw": tcms.sw_version,
             "baseline": profile.baseline_version,
-            "model": "MLP(TCMS->2xHFCT) + Frozen CUSUM (Standalone NumPy)",
+            "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)",
         },
         "edge_deployment": edge_deployment,
         "tcms_state": {
@@ -1002,14 +1063,13 @@ def build_maintenance_report(
         "anomaly_zone": {
             "zone_label": zone,
             "ch1_hf_residual_db": round(float(np.mean(pred["residuals_db"][2:4])), 2),
-            "ch1_ch2_ratio_residual_db": round(float(pred["residuals_db"][8]), 2),
             "normalized_score_ratio": round(float(pred["score_ratio"]), 2),
             "l2_hypothesis": l2_hyp,
         },
         "data_quality": {
             "overall": "WIARYGODNE",
-            "max_clip_ratio": round(float(np.max(ext_w1["clip_ratio"])), 4),
-            "min_rms": round(float(np.min(ext_w1["rms"])), 5),
+            "max_clip_ratio": round(float(np.max(ext_w1["clip_ratio"][:3])), 4),
+            "min_rms": round(float(np.min(ext_w1["rms"][:3])), 5),
             "ch1_crest_factor": round(float(ext_w1["crest_factor"][0]), 2),
             "budget_summary": ring_buffer.data_budget_summary(),
         },
@@ -1018,12 +1078,12 @@ def build_maintenance_report(
             "cusum_threshold_h": round(float(cusum_h), 2),
         },
         "recommended_action": (
-            "Zaplanować inspekcję filtra CM, ekranu wiązki i połączenia wyrównawczego "
+            "Zaplanować inspekcję filtra CM, ekranu wiązki i taśmy bondingu "
             "podczas najbliższego planowego przeglądu P1/P2."
         ),
         "safety_disclaimer": (
             "Alarm NIE wycofuje pojazdu z ruchu i NIE dowodzi niezgodności z EN 50121 "
-            "(prąd lokalny != pole dalekie 10 m, brak sond E/H). DANE SYNTETYCZNE."
+            "(pole bliskie != pole dalekie 10 m). DANE SYNTETYCZNE."
         ),
     }
 
@@ -1033,41 +1093,45 @@ def build_maintenance_report(
 # =============================================================================
 def collect_healthy_dataset(
     rng: np.random.Generator, profile: VehicleProfile, n_samples: int
-) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
-    x_tcms, y_emc = [], []
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]:
+    x_tcms, y_emc, ch4_hf = [], [], []
     w2_hf = [] if profile.num_nodes >= 2 else None
     for _ in range(n_samples):
         tcms, ext_w1, ext_w2 = simulate_vehicle_step(rng, profile, mode="normal")
         x_tcms.append(tcms.to_feature_vector(profile))
         y_emc.append(ext_w1["emc_vec"])
+        ch4_hf.append(ext_w1["ch4_hf_db"])
         if w2_hf is not None and ext_w2 is not None:
             w2_hf.append(ext_w2["ch1_hf_db"])
     return (
         np.vstack(x_tcms),
         np.vstack(y_emc),
+        np.array(ch4_hf),
         np.array(w2_hf) if w2_hf is not None else None,
     )
 
 
 def evaluate_profile(profile: VehicleProfile) -> dict:
     rng = np.random.default_rng(DSP_CONFIG["seed"])
-    x_tr, y_tr, w2_tr = collect_healthy_dataset(rng, profile, DSP_CONFIG["train_windows"])
-    x_val, y_val, _ = collect_healthy_dataset(rng, profile, DSP_CONFIG["val_windows"])
+    x_tr, y_tr, ch4_tr, w2_tr = collect_healthy_dataset(rng, profile, DSP_CONFIG["train_windows"])
+    x_val, y_val, _, _ = collect_healthy_dataset(rng, profile, DSP_CONFIG["val_windows"])
 
     det_kmeans = KMeansMahalanobisCusumDetector(profile)
     det_iforest = IsolationForestDetector(profile)
     det_mlp = MlpResidualCusumDetector(profile)
 
-    det_kmeans.fit(x_tr, y_tr, w2_tr, x_val, y_val)
-    det_iforest.fit(x_tr, y_tr, w2_tr, x_val, y_val)
-    det_mlp.fit(x_tr, y_tr, w2_tr, x_val, y_val)
+    det_kmeans.fit(x_tr, y_tr, ch4_tr, w2_tr, x_val, y_val)
+    det_iforest.fit(x_tr, y_tr, ch4_tr, w2_tr, x_val, y_val)
+    det_mlp.fit(x_tr, y_tr, ch4_tr, w2_tr, x_val, y_val)
 
     detectors = [det_kmeans, det_iforest, det_mlp]
 
+    # Eksport lekkich wag .npz + manifestu SHA-256 pod EMC-Edge (Jetson / CPU)
     models_dir = os.path.join(DSP_CONFIG["output_dir"], "edge_models")
     manifest = export_mlp_edge_bundle(det_mlp, models_dir)
     runtime = StandaloneEdgeRuntime(manifest["manifest_path"], profile)
 
+    # Pomiar czasu inferencji (100 okien) i rozmiaru modelu na Edge
     bench_steps = [simulate_vehicle_step(rng, profile, mode="normal") for _ in range(100)]
     edge_metrics = {}
     for det in detectors:
@@ -1083,16 +1147,18 @@ def evaluate_profile(profile: VehicleProfile) -> dict:
             "val_ch1_hf_rmse_db": round(getattr(det, "val_ch1_hf_rmse_db", float("nan")), 2),
         }
 
+    # Weryfikacja numeryczna StandaloneEdgeRuntime (NumPy float32) vs sklearn na 50 oknach
     verify_steps = bench_steps[:50]
+    det_mlp.reset_state()
     runtime.reset_state()
+    max_diff_db = 0.0
     t0_rt = time.perf_counter()
     for tcms, ext_w1, ext_w2 in verify_steps:
-        runtime.predict_step(tcms, ext_w1, ext_w2)
+        r_rt = runtime.predict_step(tcms, ext_w1, ext_w2)
     standalone_infer_ms = ((time.perf_counter() - t0_rt) / len(verify_steps)) * 1000.0
 
     det_mlp.reset_state()
     runtime.reset_state()
-    max_diff_db = 0.0
     for tcms, ext_w1, ext_w2 in verify_steps:
         r_sk = det_mlp.predict_step(tcms, ext_w1, ext_w2)
         r_rt = runtime.predict_step(tcms, ext_w1, ext_w2)
@@ -1111,6 +1177,7 @@ def evaluate_profile(profile: VehicleProfile) -> dict:
         "sha256_verified": runtime.sha256_verified,
     }
 
+    # Test S01-S10 (każdy scenariusz na czystym stanie CUSUM)
     scenario_specs = [
         ("S01_S02_normal", "normal", 0.0, 60),
         ("S03_filter_degrad", "filter_degrad", 0.85, 15),
@@ -1136,6 +1203,7 @@ def evaluate_profile(profile: VehicleProfile) -> dict:
                 counts[res["status"]] += 1
             scenario_results[det.name][sc_name] = counts
 
+    # Długa powolna degradacja S08 (10 zdrowych + 50 narastających 0.04 -> 0.44)
     s08_ramps = np.concatenate([np.zeros(10), np.linspace(0.04, 0.44, 50)])
     s08_steps = [
         simulate_vehicle_step(rng, profile, mode="normal" if r == 0 else "filter_degrad", severity=float(r))
@@ -1201,6 +1269,7 @@ def plot_benchmark(all_results: dict[str, dict], out_path: str) -> None:
         ax_top = axes[0, col]
         ax_bot = axes[1, col]
 
+        # Wiersz 1: S08 powolna degradacja (Score / Próg)
         ax_top.axvspan(0, 10, color="#F8FAFC", alpha=0.9, zorder=0)
         ax_top.axvspan(10, 59, color="#FFF7ED", alpha=0.7, zorder=0)
         ax_top.axvline(10, color="#64748B", ls=":", lw=1.2)
@@ -1210,13 +1279,18 @@ def plot_benchmark(all_results: dict[str, dict], out_path: str) -> None:
             alarm_k = res["s08_first_alarm"][mname]
             tag = f"krok {alarm_k}" if alarm_k is not None else "brak"
             ax_top.plot(
-                steps_x, curve, color=colors[mname], lw=2.0,
+                steps_x,
+                curve,
+                color=colors[mname],
+                lw=2.0,
                 label=f"{short_labels[mname]} ({tag})",
             )
 
         ax_top.set_title(
-            f"{prof['display_name']}\n({prof['supply_label']}, 2× HFCT)",
-            fontweight="bold", fontsize=10.2, pad=8,
+            f"{prof['display_name']}\n({prof['supply_label']}, {prof['tcms_bus'].split('(')[0].strip()})",
+            fontweight="bold",
+            fontsize=10.2,
+            pad=8,
         )
         ax_top.set_xlabel("Krok S08 (0-9: norma, 10-59: łagodny dryft)", fontweight="bold")
         if col == 0:
@@ -1226,6 +1300,7 @@ def plot_benchmark(all_results: dict[str, dict], out_path: str) -> None:
         ax_top.grid(True, ls="--", alpha=0.35)
         ax_top.legend(loc="upper left", fontsize=7.7, frameon=True, facecolor="white", framealpha=0.94)
 
+        # Wiersz 2: Porównanie błędu normalnej bazy (RMSE) + czas/rozmiar Edge + granice S04/S10
         km_rmse = res["edge_metrics"]["KMeans + Mahalanobis + CUSUM (Baza)"]["val_ch1_hf_rmse_db"]
         mlp_rmse = res["edge_metrics"]["MLP (TCMS->EMC) + CUSUM (Hybryda)"]["val_ch1_hf_rmse_db"]
         km_ms = res["edge_metrics"]["KMeans + Mahalanobis + CUSUM (Baza)"]["infer_ms"]
@@ -1235,40 +1310,61 @@ def plot_benchmark(all_results: dict[str, dict], out_path: str) -> None:
 
         bars = ax_bot.bar(
             ["KMeans\n(6 klastrów)", "MLP\n(ciągły TCMS)"],
-            [km_rmse, mlp_rmse], color=["#3B82F6", "#16A34A"],
-            width=0.46, edgecolor="#1E293B", lw=0.8,
+            [km_rmse, mlp_rmse],
+            color=["#3B82F6", "#16A34A"],
+            width=0.46,
+            edgecolor="#1E293B",
+            lw=0.8,
         )
         for bar, val in zip(bars, [km_rmse, mlp_rmse]):
             ax_bot.text(
-                bar.get_x() + bar.get_width() / 2.0, val + 0.08, f"{val:.2f} dB",
-                ha="center", va="bottom", fontweight="bold", fontsize=9.2,
+                bar.get_x() + bar.get_width() / 2.0,
+                val + 0.08,
+                f"{val:.2f} dB",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                fontsize=9.2,
             )
 
         ax_bot.set_ylim(0, max(km_rmse, mlp_rmse) * 1.56)
         if col == 0:
             ax_bot.set_ylabel("RMSE normalnej bazy CH1 [dB]", fontweight="bold")
-        ax_bot.set_title("Dokładność bazy 2×HFCT i runtime EMC-Edge", fontweight="bold", fontsize=9.8)
+        ax_bot.set_title("Dokładność bazy i lekki runtime EMC-Edge", fontweight="bold", fontsize=9.8)
         ax_bot.grid(True, axis="y", ls="--", alpha=0.35)
 
         info_txt = (
             f"Czas Edge: KMeans {km_ms:.2f} ms | IF {if_ms:.2f} ms\n"
             f"EMC-Edge NumPy (.npz): {rt_ms:.3f} ms ({rt_kb:.1f} KB, SHA-256)\n"
-            f"Granice (0/15): S04 poza ścieżką = 0 | S10 (>800 kHz) = 0"
+            f"Granice (0/15): S04 zła str. ekranu = 0 | S10 (>800 kHz) = 0"
         )
         ax_bot.text(
-            0.5, 0.96, info_txt, transform=ax_bot.transAxes, ha="center", va="top",
-            fontsize=7.6, color="#1E293B",
+            0.5,
+            0.96,
+            info_txt,
+            transform=ax_bot.transAxes,
+            ha="center",
+            va="top",
+            fontsize=7.6,
+            color="#1E293B",
             bbox=dict(boxstyle="round,pad=0.3", facecolor="#F8FAFC", edgecolor="#CBD5E1"),
         )
 
     fig.suptitle(
-        "Uniwersalny silnik L1 (2× HFCT, bez sond E/H): Tramwaj vs Metro vs EZT",
-        fontsize=13.0, fontweight="bold", color="#0F172A", y=0.97,
+        "Uniwersalny silnik L1: Tramwaj vs Metro vs EZT — Baza statystyczna vs ML (ciągły TCMS)",
+        fontsize=13.0,
+        fontweight="bold",
+        color="#0F172A",
+        y=0.97,
     )
     fig.text(
-        0.5, 0.015,
-        "DANE SYNTETYCZNE — porównanie zachowania algorytmów na ciągłym TCMS (nie jest miarą skuteczności eksploatacyjnej; brak sond E/H, prąd lokalny ≠ pole dalekie 10 m)",
-        ha="center", fontsize=8.6, fontweight="bold", color="#991B1B",
+        0.5,
+        0.015,
+        "DANE SYNTETYCZNE — porównanie zachowania algorytmów na ciągłym TCMS (nie jest miarą skuteczności eksploatacyjnej; pole bliskie ≠ pole dalekie 10 m)",
+        ha="center",
+        fontsize=8.8,
+        fontweight="bold",
+        color="#991B1B",
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEE2E2", edgecolor="#FCA5A5"),
     )
 
@@ -1278,7 +1374,10 @@ def plot_benchmark(all_results: dict[str, dict], out_path: str) -> None:
 
 
 def main() -> None:
-    all_results = {pkey: evaluate_profile(profile) for pkey, profile in VEHICLE_PROFILES.items()}
+    all_results = {}
+    for pkey, profile in VEHICLE_PROFILES.items():
+        all_results[pkey] = evaluate_profile(profile)
+
     out_dir = DSP_CONFIG["output_dir"]
     png_path = os.path.join(out_dir, "BENCHMARK_ML_vs_Baza_3Pojazdy.png")
     json_path = os.path.join(out_dir, "benchmark_results.json")
@@ -1287,8 +1386,8 @@ def main() -> None:
     with open(json_path, "w", encoding="utf-8") as fh:
         json.dump(all_results, fh, ensure_ascii=False, indent=2)
 
-    print("DANE SYNTETYCZNE — Benchmark uniwersalny 2×HFCT (Tramwaj / Metro / EZT):")
-    for _, res in all_results.items():
+    print("DANE SYNTETYCZNE — Benchmark uniwersalny (Tramwaj / Metro / EZT):")
+    for pkey, res in all_results.items():
         print(f"\n=== {res['profile']['display_name']} (węzły={res['profile']['num_nodes']}) ===")
         for mname, m in res["edge_metrics"].items():
             print(f"  {mname:36s} | czas={m['infer_ms']:5.3f} ms | rozmiar={m['size_kb']:5.1f} KB | RMSE_CH1={m['val_ch1_hf_rmse_db']} dB | S08_alarm_krok={res['s08_first_alarm'][mname]}")

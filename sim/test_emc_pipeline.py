@@ -34,14 +34,14 @@ class TestEmcPipeline(unittest.TestCase):
 
         for pkey, profile in uem.VEHICLE_PROFILES.items():
             rng = np.random.default_rng(uem.DSP_CONFIG["seed"])
-            x_tr, y_tr, w2_tr = uem.collect_healthy_dataset(
+            x_tr, y_tr, ch4_tr, w2_tr = uem.collect_healthy_dataset(
                 rng, profile, uem.DSP_CONFIG["train_windows"]
             )
-            x_val, y_val, _ = uem.collect_healthy_dataset(
+            x_val, y_val, _, _ = uem.collect_healthy_dataset(
                 rng, profile, uem.DSP_CONFIG["val_windows"]
             )
             det = uem.MlpResidualCusumDetector(profile)
-            det.fit(x_tr, y_tr, w2_tr, x_val, y_val)
+            det.fit(x_tr, y_tr, ch4_tr, w2_tr, x_val, y_val)
             cls.models[pkey] = det
             cls.manifests[pkey] = uem.export_mlp_edge_bundle(det, cls.tmp_models_dir)
 

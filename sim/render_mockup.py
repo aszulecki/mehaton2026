@@ -19,8 +19,8 @@ REPORT_DATA = {
     "timestamp_utc": "2026-12-12T08:42:15Z",
     "sw_config_version": {
         "tcms_sw": "v4.2.1 (RO, odcięty TX)",
-        "baseline": "v1.4-FROZEN-2CH",
-        "sensor_profile": "2x2CH-HFCT-CM-BONDING",
+        "baseline": "v1.3-FROZEN",
+        "sensor_profile": "2x4CH-TBCP2-CUSTOM-HE",
     },
     "tcms_state": {
         "bin": "BIN_2",
@@ -37,19 +37,19 @@ REPORT_DATA = {
         "AWARIA_MONITORINGU",
     ],
     "anomaly_zone": {
-        "zone_label": "W1 (Człon A) / CH1 (HFCT wiązka CM) + CH2 (ekran/bonding)",
+        "zone_label": "W1 (Człon A) / CH1 (TBCP2 TC1) + CH3 (autorska sonda H/E)",
         "band_khz": "150–650 kHz (Nyquist OK @ 2 MS/s)",
-        "delta_db": "+8.6 dB vs baza BIN_2 (wzrost relacji CH1/CH2)",
+        "delta_db": "+8.6 dB vs baza BIN_2",
         "mahalanobis_dm": 11.4,
-        "l2_hypothesis": "Hipoteza L2: wzrost CM na CH1 przy stabilnym W2 — filtr CM / ekran TC1",
+        "l2_hypothesis": "Hipoteza L2: zmiana widma w CH1 (brak pom. tłumienia we/wy) — filtr CM / ekran",
     },
     "data_quality": {
         "overall": "WIARYGODNE",
-        "adc_clipping": "CH1–CH2: OK (0.0%)",
-        "noise_floor": "OK",
+        "adc_clipping": "CH1–CH4: OK (0.0%)",
+        "noise_floor": "OK (z przedwzm.)",
         "tcms_corr": "OK",
-        "spatial_corr": "W2 (cechy 100 ms, PTP) bez skoku (odsiano S05)",
-        "event_dump_mb": 0.8,
+        "spatial_corr": "CH4 (APS) i W2 (cechy 100 ms, PTP) w normie",
+        "event_dump_mb": 1.6,
     },
     "trend": {
         "cusum_state": "PRZEKROCZONY PRÓG OSTRZEGAWCZY",
@@ -117,7 +117,7 @@ def render_mockup_png(out_path: str) -> None:
     ax.text(
         0.05,
         0.900,
-        f"Węzeł: {REPORT_DATA['node_id']}\nUTC: {REPORT_DATA['timestamp_utc']}  •  Baza: v1.4-FROZEN-2CH",
+        f"Węzeł: {REPORT_DATA['node_id']}\nUTC: {REPORT_DATA['timestamp_utc']}  •  Baza: v1.3-FROZEN",
         color="#CBD5E1",
         fontsize=8.6,
         va="center",
@@ -171,7 +171,7 @@ def render_mockup_png(out_path: str) -> None:
     tcms_lines = [
         f"• Klaster / Bin:  {REPORT_DATA['tcms_state']['bin']} — {REPORT_DATA['tcms_state']['mode']}",
         f"• Parametry ruchu:  {REPORT_DATA['tcms_state']['speed_kmh']} km/h  |  {REPORT_DATA['tcms_state']['load_pct']}% mocy  |  HVAC {REPORT_DATA['tcms_state']['hvac']}",
-        "• Wersja SW / Baza:  TCMS v4.2.1  |  Baza L1 v1.4-FROZEN-2CH (brak adaptacji)",
+        "• Wersja SW / Baza:  TCMS v4.2.1  |  Baza L1 v1.3-FROZEN (brak adaptacji)",
     ]
     ax.text(0.072, 0.703, "\n".join(tcms_lines), fontsize=8.8, color="#334155", va="top", linespacing=1.45)
 
@@ -181,21 +181,21 @@ def render_mockup_png(out_path: str) -> None:
     anom_lines = [
         f"• Strefa / Kanał:  {REPORT_DATA['anomaly_zone']['zone_label']}",
         f"• Pasmo dominujące:  {REPORT_DATA['anomaly_zone']['band_khz']}",
-        "• Odchylenie L1:  +8.6 dB vs BIN_2  |  Mahalanobis D_M = 11.4 (τ_M = 7.5)",
-        "• Korelacja przestrzenna:  W2 (cechy 100 ms, PTP) bez skoku (odsiano S05)",
-        "• Hipoteza L2:  wzrost relacji CH1/CH2 (brak pom. we/wy) — filtr CM / ekran",
+        "• Odchylenie L1:  +8.6 dB vs BIN_2  |  Mahalanobis D_M = 11.4 (τ_M = 8.0)",
+        "• Korelacja przestrzenna:  CH4 (APS) i W2 (cechy 100 ms, PTP) bez skoku",
+        "• Hipoteza L2:  zmiana widma CH1 (brak pom. tłum. we/wy) — filtr CM / ekran",
     ]
-    ax.text(0.072, 0.560, "\n".join(anom_lines), fontsize=8.5, color="#451A03", va="top", linespacing=1.42)
+    ax.text(0.072, 0.560, "\n".join(anom_lines), fontsize=8.6, color="#451A03", va="top", linespacing=1.42)
 
     # 5. Sekcja 3 (lewo): Jakość danych + Sekcja 4 (prawo): Trend CUSUM
     draw_card(ax, 0.05, 0.232, 0.435, 0.195, facecolor="#FFFFFF", edgecolor="#CBD5E1")
     ax.text(0.070, 0.404, "3. JAKOŚĆ DANYCH (SANITY)", fontsize=9.2, fontweight="bold", color="#0F172A")
     qual_lines = [
         "• Ogólnie: WIARYGODNE",
-        "• Nasycenie CH1/CH2: OK (0.0%)",
+        "• Nasycenie CH2/CH3: OK (0.0%)",
         "• Szum własny: OK",
         "• Korelacja TCMS: OK",
-        "• Zrzut: 0.8 MB/węzeł (100 ms)",
+        "• Zrzut zdarzenia: 1.6 MB (100 ms)",
     ]
     ax.text(0.070, 0.376, "\n".join(qual_lines), fontsize=8.4, color="#334155", va="top", linespacing=1.48)
 
