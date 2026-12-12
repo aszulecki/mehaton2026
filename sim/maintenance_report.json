@@ -1,0 +1,46 @@
+{
+  "vehicle_id": "EZT-3CZL-014",
+  "node_id": "W1 (Człon A — przekształtnik TC1)",
+  "timestamp_utc": "2026-12-12T08:42:15Z",
+  "sw_config_version": {
+    "tcms_sw": "v4.2.1 (RO, odcięty TX)",
+    "baseline": "v1.3-FROZEN",
+    "sensor_profile": "2x4CH-HFCT-HE-APS"
+  },
+  "tcms_state": {
+    "bin": "BIN_2",
+    "mode": "Jazda PWM-B (2.4 kHz)",
+    "load_pct": 78,
+    "speed_kmh": 112,
+    "hvac": "ON"
+  },
+  "status": "PODEJRZENIE_ANOMALII",
+  "available_statuses": [
+    "BRAK_WYKRYTEJ_ANOMALII",
+    "PODEJRZENIE_ANOMALII",
+    "WYNIK_NIEJEDNOZNACZNY",
+    "AWARIA_MONITORINGU"
+  ],
+  "anomaly_zone": {
+    "zone_label": "W1 (Człon A) / CH1 (HFCT pigtail TC1) + CH3 (H/E)",
+    "band_khz": "150–650 kHz (Nyquist OK @ 2 MS/s)",
+    "delta_db": "+8.6 dB vs baza BIN_2",
+    "mahalanobis_dm": 11.4,
+    "l2_hypothesis": "Hipoteza L2: zmiana widma w CH1 (brak pom. tłumienia we/wy) — filtr CM / ekran"
+  },
+  "data_quality": {
+    "overall": "WIARYGODNE",
+    "adc_clipping": "CH1–CH4: OK (0.0%)",
+    "noise_floor": "OK (z przedwzm.)",
+    "tcms_corr": "OK",
+    "spatial_corr": "CH4 (APS) i W2 (cechy 100 ms, PTP) w normie",
+    "event_dump_mb": 1.6
+  },
+  "trend": {
+    "cusum_state": "PRZEKROCZONY PRÓG OSTRZEGAWCZY",
+    "duration_days": 14,
+    "slope": "+0.5 dB/tydz. (baza zamrożona v1.3)"
+  },
+  "recommended_action": "Zaplanować inspekcję filtra CM, ekranu wiązki i taśmy bondingu TC1 (W1) podczas najbliższego przeglądu P1/P2.",
+  "safety_disclaimer": "Alarm NIE wycofuje pojazdu z ruchu i NIE dowodzi niezgodności z EN 50121 (pole bliskie ≠ pole dalekie 10 m). DANE SYNTETYCZNE."
+}

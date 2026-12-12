@@ -1,74 +1,83 @@
 # Dawid — Soft / Algorytmika / Symulacja syntetyczna / Utrzymanie
 
-> Pracujesz równolegle z Adamem i Adrianem. Wszystkie liczby (liczba kanałów, pasma, nazwy stanów TCMS) synchronizujemy z `docs/00_parametry_wspolne.md` na Checkpoincie 1 (11:30).
+> **Status:** Zsynchronizowane z ustaleniami Adama (mapa 8 slajdów, 2 węzły strefowe `W1`/`W2`) oraz uwagami fizycznymi Adriana (`CH1` na pigtailu ekranu `TC1`, `FPGA/SoC`, budżet danych `[H]`, luki `S10` + Nyquist @ `2 MS/s`).  
+> Pliku `docs/00_parametry_wspolne.md` nie ruszamy aż do wspólnego Checkpointu 1 (11:30).
 
 ---
 
-## Część A: Pipeline przetwarzania i algorytm L1 (Slajd 4)
-
-1. **Integracja z TCMS i synchronizacja danych:**
-   - Pasywny odczyt (np. brama MVB/Ethernet/CAN w trybie *listen-only*) — brak możliwości wstrzykiwania ramek na sieć pojazdu.
-   - Synchronizacja czasowa (NTP/PTP lub lokalny timestamp monotoniczny) łącząca okna widmowe EMC z bieżącym wektorem stanu TCMS: `{tryb_pracy, prędkość, prąd_trakcyjny, moc_hamowania, HVAC_stan, id_konfiguracji_SW}`.
-2. **Ekstrakcja cech na Edge (zamiast zapisu ~57,6 GB/h surowych próbek):**
-   - Oknowanie sygnału (np. okno Hanna, 50% nakładkowania) → `FFT / PSD` oraz `STFT` dla zdarzeń przejściowych.
-   - Wektor cech na okno: `RMS`, energia w `N` podpasmach częstotliwościowych, wartości szczytowe / kurtoza impulsów (łuk, przełączenia), współczynnik korelacji między kanałami (strefy vs kanał odniesienia).
-3. **Warunkowa baza referencyjna + wykrywanie trendów:**
-   - Osobne profile bazowe (`μ`, `Σ`) dla każdego dyskretnego stanu pracy z TCMS (żeby rozruch czy załączenie HVAC nie dawało fałszywego alarmu — S01/S02).
-   - **Detekcja skoku:** odległość Mahalanobisa lub znormalizowane odchylenie pasmowe z histerezą czasową (eliminuje pojedyncze piki).
-   - **Detekcja powolnej degradacji (S08):** algorytm **EWMA / CUSUM** liczony względem **zamrożonej i wersjonowanej** bazy referencyjnej (nowa wersja bazy tworzona wyłącznie świadomie przez utrzymanie po naprawie, wymianie podzespołu lub zmianie SW — S09!). Dzięki temu powolne wysychanie filtra nie zostanie „wchłonięte” przez adaptację!
-   - **Auto-diagnostyka czujnika (S07):** sprawdzanie poziomu szumu własnego (odłączenie/przerwa), przycięć ADC (nasycenie), zamrożonych wartości oraz braku oczekiwanej odpowiedzi widma na zmianę obciążenia w TCMS.
-   - **Dlaczego bez AI „na start”:** dla L1 proste statystyki warunkowe (Mahalanobis + EWMA/CUSUM) są w pełni interpretowalne fizycznie, wymagają mało danych do kalibracji i dają się obronić przed komisją. Metody ML (*Isolation Forest* / *Autoenkoder*) mają sens dopiero w kroku kolejnym jako benchmark po zebraniu danych z floty (jeśli pokażą przewagę nad bazą statystyczną).
+## Zasady nienaruszalne (4 zakazy komisji)
+1. **Pole bliskie $\neq$ pole dalekie (10 m):** nigdy nie piszemy, że „brak anomalii = zgodność z `EN 50121`”.
+2. **Każdy wykres i wynik z Pythona ma podpis `DANE SYNTETYCZNE`** (nie wyznaczamy z nich skuteczności eksploatacyjnej).
+3. **Brak twardego ROI** — bez danych operatora robimy analizę wrażliwości CAPEX/OPEX na flocie 20 EZT.
+4. **Alarm nie wycofuje pojazdu z ruchu** — służy planowaniu inspekcji przy najbliższym przeglądzie **P1/P2**.
 
 ---
 
-## Część B: Symulacja syntetyczna w Pythonie (`sim/`)
+## Część A: Integracja TCMS, Edge/FPGA i algorytm L1 (Slajd 3–4)
 
-Napisz prosty, czytelny skrypt w `sim/` generujący **DANE SYNTETYCZNE** ilustrujące 6 scenariuszy obowiązkowych + powolną degradację:
-1. Normalna praca (stabilna referencja).
-2. Zmiana obciążenia / trybu pracy (skok w widmie skompensowany przez warunkową bazę TCMS → brak alarmu).
-3. Skokowa lub postępująca degradacja filtra / uszkodzenie ekranu (wzrost określonego pasma mimo stałego stanu TCMS → wykryty przez Mahalanobisa / CUSUM).
-4. Zmiana parametrów źródła (np. zmiana częstotliwości PWM w widmie — z lub bez zmiany wersji SW w TCMS).
-5. Zakłócenie zewnętrzne (silny impuls/pasmo wąskopasmowe pojawiające się na kanale odniesienia i niezsynchronizowane ze stanem TCMS → stan `Wynik niejednoznaczny`).
-6. Awaria czujnika (nasycenie lub zanik sygnału poniżej podłogi szumu → stan `Awaria monitoringu`).
+### 1. Architektura danych i synchronizacja (wkład do Slajdu 3)
+- **2 bliźniacze węzły strefowe IP67 pod pudłem 3-członowego EZT:** `W1` (Człon A — przekształtnik `TC1`) oraz `W2` (Człon C — przekształtnik `TC2`, ~42 m od siebie; zero czujników na wózku; modułowość: tramwaj = 1 węzeł, EZT = 2 węzły) + wspólna jednostka `EMC-Edge` w Szafie NN (Człon A).
+- **Integracja z TCMS:** sprzętowy tap **TCMS Read-Only z fizycznie odciętym torem `TX`** (`MVB / WTB / Ethernet TRDP / CAN`, izolacja galwaniczna, `EN 50155` / `IEC 61373` Kat. 1). Pobierany kontekst (10–100 Hz): prędkość, moment/prąd trakcyjny, tryb pracy, reżim PWM, stan HVAC, ID wersji SW.
+- **Przetwarzanie w węźle + synchronizacja czasu:**
+  - Cechy liczone **lokalnie w węźle (`FPGA/SoC`, 10 Hz)** — do `EMC-Edge` wysyłane są wyłącznie wektory cech i zrzuty zdarzeń (brak przesyłu surowych `16 MB/s` po światłowodzie).
+  - Korelacja przestrzenna `W1 vs W2` (~42 m) odbywa się **na poziomie cech i znaczników czasu (`PTP/PPS`, okna 100 ms), a NIE fazy**.
+- **Budżet danych `[H]` (*„57,6 GB/h → ok. 30 MB/dobę cech + zrzuty zdarzeń”*):**
+  - Surowe: $4\text{ kan.} \times 2\text{ MS/s} \times 2\text{ B} = \mathbf{57{,}6\text{ GB/h}}$ na węzeł (**`115,2 GB/h` na cały EZT**).
+  - Cechy: liczone @ `10 Hz`, archiwizowane agregatem co `10 s` (`0,1 Hz`, ~100 wart./kan.) $\rightarrow$ **`~14 MB/dobę` na węzeł (`~28 MB/dobę` na EZT)**.
+  - Zrzuty zdarzeń osobno: `4 kan. × 100 ms × 2 MS/s × 2 B =` **`1,6 MB` na zdarzenie** (np. 10 zd./dobę $\approx 16\text{ MB}$).
 
-**Obowiązkowo na każdym wykresie i w opisie:** wyraźny napis **`DANE SYNTETYCZNE — ilustracja zasady działania (nie jest dowodem skuteczności w eksploatacji)`**.
+### 2. Algorytm L1 (Slajd 4 — lewa kolumna ~35%)
+1. **Warunkowa baza referencyjna (`v1.3-FROZEN`):** osobne profile $(\mu_b, \Sigma_b^{-1})$ dla binów `TCMS` (`BIN_0` postój, `BIN_1` rozruch/jazda, `BIN_2` wysoka moc + HVAC, `BIN_3` hamowanie) $\rightarrow$ zmiany obciążenia/PWM nie generują alarmów (`S01/S02`).
+2. **Zamrożenie i wersjonowanie bazy:** brak adaptacji online (nie „wchłania” powolnej degradacji `S08`); aktualizacja SW w TCMS (`S09`) wymusza nową wersję bazy.
+3. **Bramka jakości (S07):** kontrola nasycenia ADC (krytyczne przy dużych prądach LF na taśmie bondingu `CH2`), szumu własnego (z przedwzmacniaczem na `CH3/CH4`) i korelacji z `TCMS` $\rightarrow$ `AWARIA MONITORINGU` (okna wyłączone z `CUSUM`).
+4. **Filtr zakłóceń obcych (S05/S06):** porównanie z odseparowaną sondą `CH4 (APS, ≥ 2,5 m)` oraz bliźniaczym węzłem `W2` (`PTP`, 100 ms) $\rightarrow$ `WYNIK NIEJEDNOZNACZNY` (okna wyłączone z `CUSUM`).
+5. **Dwutorowa detekcja:** **Mahalanobis $D_M(x \mid \text{TCMS})$** (skoki) + bramkowany **EWMA / CUSUM** na zamrożonej bazie (powolna degradacja `S08`). *AI (Isolation Forest / autoenkoder) świadomie odłożona do II etapu po porównaniu z prostą, interpretowalną bazą statystyczną.*
 
 ---
 
-## Część C: Analiza scenariuszy S01–S10 i ocena L2 / L3 (Slajd 5)
+## Część B: Symulacja syntetyczna w Pythonie (`../sim/`)
 
-Przygotuj kompletną tabelę wykonalności scenariuszy na Slajd 5:
+Pełny kod i wygenerowane wykresy 300 DPI znajdują się w folderze [`sim/`](../sim/):
+- Skrypt symulacji: [`emc_simulation.py`](../sim/emc_simulation.py)
+- Generator karty UI: [`render_mockup.py`](../sim/render_mockup.py)
 
-| ID | Scenariusz | Odpowiedź systemu / Mechanizm | Status wykonalności | Ograniczenia / Przypadek brzegowy |
+### Slajd 4 (~65% po prawej): `FIG1_Slajd4_L1_W1.png`
+![FIG1 — Warunkowa detekcja L1 na węźle W1](../sim/FIG1_Slajd4_L1_W1.png)
+
+### Slajd 5 (~40% po prawej): `FIG2_Slajd5_PSD_i_Kontrprzyklad.png`
+![FIG2 — Widmo PSD, luki S10 i kontrprzykład identyfikowalności](../sim/FIG2_Slajd5_PSD_i_Kontrprzyklad.png)
+
+---
+
+## Część C: Analiza scenariuszy S01–S10 i ocena L1 / L2 / L3 (Slajd 5)
+
+| ID | Scenariusz | Mechanizm w systemie | Status wykonalności | Granice / Uwagi fizyczne |
 | :--- | :--- | :--- | :--- | :--- |
-| **S01** | Normalna praca / zmiana obciążenia | Baza warunkowana stanem TCMS | Wykrywalne / Stabilne | Wymaga dobrego pokrycia trybów w bazie startowej |
-| **S02** | Hamowanie, HVAC, zmiana PWM | Identyfikacja trybu z TCMS | Rozróżnialne (jeśli w TCMS) | Jeśli zmiana PWM nie jest raportowana przez TCMS → możliwy fałszywy alarm |
-| **S03** | Degradacja filtra EMC | Wzrost energii pasmowej CM na HFCT | Obserwowalne (L1) | Brak bezpośredniej miary prądu w innej nieopomiarowanej gałęzi |
-| **S04** | Uszkodzenie ekranu / *bonding* | Wzrost prądu w alternatywnej ścieżce lub pola H/E przy szczelinie | Częściowo obserwowalne | **Niewykrywalne**, jeśli uszkodzenie jest po przeciwnej stronie ekranu lub poza strefą czujników! |
-| **S05** | Obcy nadajnik / inny pociąg | Korelacja z kanałem odniesienia i brak związku z TCMS | Niejednoznaczne / Odseparowane | Wąskopasmowe silne zakłócenie może maskować pasmo własne |
-| **S06** | Tunel / zmiana infrastruktury | Zmiana tła + korelacja z GPS/prędkością/kanałem ref. | Flaga niepewności | Trudne do pełnego odfiltrowania bez kanału referencyjnego |
-| **S07** | Awaria, dryft, nasycenie czujnika | Self-test (szum, clipping, spójność z TCMS) | Wykrywalne | Powolny dryft czułości trudny do odróżnienia od powolnej degradacji bez kalibracji |
-| **S08** | Powolna degradacja | EWMA / CUSUM vs zamrożona baza wersjonowana | Wykrywalne | Wymaga dyscypliny nieadaptowania bazy bez przeglądu |
-| **S09** | Modernizacja / zmiana SW | Wersjonowanie bazy referencyjnej powiązane z ID SW w TCMS | Rozwiązywalne procesowo | Wymaga re-kalibracji profilu po zmianie SW |
-| **S10** | Emisja poza pasmem / poza strefą | Jawna deklaracja braku pokrycia w raporcie | **Niewykrywalne** | Fizyczna granica dobranych czujników i pasma |
+| **S01** | Normalna praca / zmiana obciążenia | Baza warunkowana binem `TCMS` | **Wykrywalne (stabilne)** | Wymaga pokrycia stanów bazowych przy kalibracji |
+| **S02** | Hamowanie, HVAC, zmiana PWM | Osobne biny pracy + ślad HVAC w `CH4 (APS)` | **Wykrywalne (brak alarmu)** | Jeśli zmiana PWM poza `TCMS` → możliwy alarm |
+| **S03** | Degradacja filtra CM | Wzrost CM (`150–650 kHz`) na `CH1` (pigtail ekranu `TC1`) | **Wykrywalne (widmo CH1)** | **Brak bezpośredniego pom. tłumienia we/wy filtra** |
+| **S04** | Uszkodzenie ekranu / *bonding* | `CH2` (Rogowski / HFCT + flaga `S07`), `CH3` (pętla H z przedwzm., Poka-Yoke `d=50 mm`) | **Warunkowo / Niewykrywalne** | **NIEWYKRYWALNE po drugiej stronie ekranu** lub poza badaną ścieżką |
+| **S05** | Obcy nadajnik / inny pociąg | Dominacja na `CH4 (APS)` + korelacja cech `W1 vs W2` (`PTP`, 100 ms) | **Odsiewane (`Wynik niejednoznaczny`)** | Okna wyłączane z `CUSUM` |
+| **S06** | Tunel / zmiana infrastruktury | Zmiana odbić / powrotu prądu w `CH4` i `W1–W2` | **Niejednoznaczne** | Zgłaszana flaga niepewności otoczenia |
+| **S07** | Awaria, dryft, nasycenie czujnika | Sanity checks (`clipping` LF na `CH2`, szum własny) | **Wykrywalne (`Awaria monitoringu`)** | Dryft czułości bez nasycenia wymaga okresowej weryfikacji |
+| **S08** | Powolna degradacja | Bramkowany **EWMA / CUSUM** na **zamrożonej** bazie `v1.3` | **Wykrywalne** | Baza nie adaptuje się online — nie wchłania trendu |
+| **S09** | Modernizacja / zmiana SW | Wersjonowanie bazy sprzężone z ID SW w `TCMS` | **Obsługiwane procesowo** | Zmiana SW wymusza nową wersję bazy |
+| **S10** | Emisja poza pasmem / poza czujnikiem | Jawna deklaracja luk w raporcie i na wykresie PSD | **NIEWYKRYWALNE (jawne)** | Pasma **`< 10 kHz`**, **`0,8–30 MHz`** *(opcja `O4` detektor obwiedni poza bazą)*, **`> 30 MHz`**, **prąd powrotny przez szczotki osi / wózek** oraz kontrprzykład $y = a \cdot s$ vs $z = b \cdot s$ |
 
-**Kontrprzykład identyfikowalności (z materiałów — warto pokazać na Slajdzie 5!):**
-- `y = a·s + n` (czujnik lokalny), `z = b·s` (emisja referencyjna w odległości normatywnej).
-- Jeśli zmieni się droga propagacji do otoczenia (`b` rośnie z 1 do 2), a sprzężenie lokalne `a` się nie zmieniło — lokalny fingerprint `y` pozostaje stały, mimo że emisja zewnętrzna `z` wzrosła dwukrotnie!
+### Kontrprzykład identyfikowalności (Slajd 5)
+- `y = a·s + n` (czujnik lokalny), `z = b·s` (emisja referencyjna w odległości 10 m).
+- Po zmianie drogi propagacji (`b: 1 → 2`, np. uszkodzenie po drugiej stronie ekranu) przy niezmienionym `a`: **lokalny odczyt `y` pozostaje równy 1, podczas gdy emisja zewnętrzna `z` rośnie dwukrotnie!**
 
-**Ocena wykonalności L2 i L3:**
-- **L1 (Monitoring odchyleń i trendów):** **Wysoka wykonalność** już w pierwszym wdrożeniu (pod warunkiem powtarzalnej bazy TCMS).
-- **L2 (Diagnostyka źródła / drogi sprzężenia):** **Średnia / warunkowa wykonalność** — możliwa między strefami (przekształtnik vs HVAC) i między przewodzonym (HFCT) a promieniowanym (H/E), ale niektóre przyczyny są **nierozróżnialne** (np. degradacja filtra vs zmiana impedancji źródła na tym samym porcie) bez wiedzy serwisowej i potwierdzenia z utrzymania.
-- **L3 (Predykcja ryzyka przekroczenia limitu EN 50121):** **Niska wykonalność na starcie / możliwa dopiero po kalibracji** — wymaga zsynchronizowanych pomiarów pokładowych i referencyjnych w terenie/komorze dla danego typu pojazdu (pole bliskie ≠ proste przeliczenie na pole dalekie), określenia przedziałów niepewności i zakresu stosowalności.
+### Ocena wykonalności L1 / L2 / L3
+- **L1 (Monitoring odchyleń i trendów):** **WYSOKA wykonalność** — główny cel pilotażu.
+- **L2 (Diagnostyka źródła vs drogi sprzężenia):** **WARUNKOWA** — hipotezy z zestawienia `CH1` (pigtail `TC1`) vs `CH2` (bonding) vs `CH3` (ekran) + obowiązkowe potwierdzenie serwisowe (bez bezpośredniego pomiaru tłumienia we/wy filtra).
+- **L3 (Predykcja przekroczenia limitów `EN 50121`):** **WYMAGA KALIBRACJI POLIGONOWEJ** — pole bliskie $\neq$ pole dalekie 10 m; bez pomiarów referencyjnych i przedziałów niepewności nie estymujemy zgodności normatywnej.
 
 ---
 
-## Część D: Raport dla utrzymania (Slajd 7)
+## Część D: UX Utrzymania — raport dla operatora (Slajd 7, lewa ~48%)
 
-Zaprojektuj zwięzły przykład komunikatu dla operatora (JSON lub czytelna karta UI na slajd) zawierający obowiązkowe pola:
-- `vehicle_id`, `timestamp`, `sw_config_version`, `tcms_state`
-- `status` (`Brak anomalii` / `Podejrzenie anomalii` / `Wynik niejednoznaczny` / `Awaria monitoringu`)
-- `anomaly_zone` (np. `Strefa 1: Przekształtnik trakcyjny — HFCT CH1, pasmo 2–8 MHz`)
-- `data_quality` (np. `OK — brak nasycenia, synchronizacja TCMS stabilna`)
-- `trend` (np. `+4.2 dB w paśmie CM w ciągu 14 dni, przekroczenie CUSUM`)
-- `suggested_action` (np. `Planowana inspekcja przy najbliższym przeglądzie P1/P2: sprawdzenie kondensatorów filtra wejściowego i docisku połączeń ekranu wiązki wyjściowej. Nie wymaga wycofania pojazdu z ruchu.`)
+![MOCKUP — Karta utrzymaniowa P1/P2](../sim/MOCKUP_Slajd7_Raport_P1P2.png)
+
+- Przykładowy payload JSON zgodny z PDF 03 (str. 6): [`maintenance_report.json`](../sim/maintenance_report.json)
+- Zawiera wszystkie wymagane pola: `vehicle_id`, `node_id` (`W1`), `timestamp_utc`, `sw_config_version`, `tcms_state`, jeden z **4 jawnych statusów**, `anomaly_zone` (`W1 (Człon A) / CH1 (HFCT pigtail TC1) + CH3 (H/E)`, pasmo `150–650 kHz` zgodne z Nyquistem @ `2 MS/s`), `data_quality` (zrzut zdarzenia `1,6 MB / 100 ms`), `trend` (CUSUM 14 dni), akcję na przegląd **P1/P2** oraz twardą klauzulę braku wycofania z ruchu.
