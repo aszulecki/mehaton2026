@@ -75,7 +75,7 @@ def main() -> None:
     # 1. Wejście: cechy z węzła + kontekst TCMS
     draw_box(ax, MX0, 7.55, MX1, 8.42,
              "1. Cechy z węzła W1/W2 (FPGA/SoC)",
-             "CH1–CH2 (Tekbox TBCP2) + CH3–CH4 (autorskie sondy H/E)\n"
+             "CH1–CH2 (Tekbox TBCP2) + CH3–CH4 (pasywne sondy pola H)\n"
              "4×2 MS/s → Hanna N=2048 → PSD 10–800 kHz (10 Hz)",
              face="#EFF6FF", edge="#1D4ED8")
     draw_box(ax, SX0, 7.55, SX1, 8.42,

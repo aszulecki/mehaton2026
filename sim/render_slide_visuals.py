@@ -74,7 +74,7 @@ def render_slide3_pipeline():
     # Nagłówek
     ax.text(0.02, 0.94, "TOR DANYCH I REDUKCJA PASMA: OD SUROWYCH PRÓBEK DO EDGE L1/L2",
             fontsize=14.5, fontweight="bold", color=DARK, va="top")
-    ax.text(0.02, 0.885, "4 czujniki/węzeł (2× Tekbox TBCP2 + 2× autorska sonda H/E) + pasywny TCMS-RO  |  Redukcja >2000× na Syslogic RML A4NX",
+    ax.text(0.02, 0.885, "4 czujniki/węzeł (2× Tekbox TBCP2 + 2× pasywna sonda pola H) + pasywny TCMS-RO  |  Redukcja >2000× na Syslogic RML A4NX",
             fontsize=9.8, color=SLATE, va="top")
 
     # Pasek podsumowania budżetu danych (góra prawa)
@@ -94,7 +94,7 @@ def render_slide3_pipeline():
     ax.text(0.035, 0.66, "CH1–CH2: 2× Tekbox TBCP2", fontsize=8.8, fontweight="bold", color=BLUE)
     ax.text(0.035, 0.62, "• Prąd CM wiązki TC1 i bonding\n• Izolacja galwaniczna, PEEK", fontsize=8.0, color=SLATE, va="top")
 
-    ax.text(0.035, 0.52, "CH3–CH4: 2× Sonda H/E", fontsize=8.8, fontweight="bold", color=PURPLE)
+    ax.text(0.035, 0.52, "CH3–CH4: 2× Pasywna sonda H", fontsize=8.8, fontweight="bold", color=PURPLE)
     ax.text(0.035, 0.48, "• CH3: pole bliskie (d = 50 mm)\n• CH4: tło obce APS (≥ 2,5 m)", fontsize=8.0, color=SLATE, va="top")
 
     ax.text(0.035, 0.38, "TCMS-RO (odcięte TX)", fontsize=8.8, fontweight="bold", color=GREEN)
@@ -265,7 +265,7 @@ def render_slide8_universal():
 
     core_items = [
         (0.04, "Hardware Edge", "Syslogic RML A4NX (Jetson Orin NX)\nZasilanie 16,8–137,5 V DC (24/36/110 V)\nEN 50155, EN 50121-3-2, EN 45545-2 HL3"),
-        (0.36, "Czujniki i Akwizycja", "2× Tekbox TBCP2 (CH1–CH2, fi 32 mm)\n2× autorska sonda H/E (CH3–CH4)\nPasywny TCMS-RO (odcięte TX)"),
+        (0.36, "Czujniki i Akwizycja", "2× Tekbox TBCP2 (CH1–CH2, fi 32 mm)\n2× pasywna sonda pola H (CH3–CH4)\nPasywny TCMS-RO (odcięte TX)"),
         (0.68, "Runtime L1 + L2", "Proces 1: NumPy float32 (~0,2 ms / okno)\nProces 2: STFT GPU na zrzutach 1,6 MB\nWersjonowany plik .npz (~11 KB) + SHA-256"),
     ]
     for ix, ititle, ibody in core_items:
@@ -296,7 +296,7 @@ def render_slide8_universal():
          "• Zasilanie: 110 V DC, lokalne PTP (brak GPS)\n"
          "• Profil .npz: metro_model.npz (11,0 KB)\n"
          "• Baza: profil Tunel / Otwarty (S06) + priorytet CH1/CH2\n"
-         "• Rola: odbicia H/E we wnęce tunelowej"),
+         "• Rola: odbicia pola H we wnęce tunelowej"),
     ]
     for vx, vtitle, vcol, vbg, vbd, vbody in vehicles:
         draw_box(ax, vx, 0.14, 0.31, 0.39, vbg, vbd, lw=1.8, r=0.012)

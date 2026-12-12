@@ -118,7 +118,7 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         tunnel_prob=0.10,
         hardware_target=EdgeHardwareTarget(
             edge_platform="Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, EN 45545-2 HL3, 16.8-137.5 V DC / opcjonalnie CPU ARM w serii)",
-            node_frontend="W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
+            node_frontend="W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 pasywne sondy pola H @ 2 MS/s)",
             deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
     ),
@@ -140,7 +140,7 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         tunnel_prob=0.85,
         hardware_target=EdgeHardwareTarget(
             edge_platform="Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
-            node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
+            node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 pasywne sondy pola H @ 2 MS/s)",
             deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
     ),
@@ -162,7 +162,7 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         tunnel_prob=0.18,
         hardware_target=EdgeHardwareTarget(
             edge_platform="Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
-            node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
+            node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 pasywne sondy pola H @ 2 MS/s)",
             deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
     ),
@@ -248,7 +248,7 @@ def simulate_node_signals(
     severity: float = 1.0,
 ) -> np.ndarray:
     """Generuje 4-kanałowe okno czasowe dla węzła W1 lub W2:
-    CH1 (HFCT pigtail ekranu), CH2 (bonding), CH3 (sonda H/E), CH4 (odniesienie APS).
+    CH1 (HFCT pigtail ekranu), CH2 (bonding), CH3 (pasywna sonda pola H), CH4 (odniesienie APS).
     """
     fs = DSP_CONFIG["fs_hz"]
     n = DSP_CONFIG["n_fft"]
@@ -1008,19 +1008,19 @@ def infer_l2_hypothesis(residuals_db: np.ndarray) -> tuple[str, str]:
     ch_means = [
         float(np.mean(residuals_db[0:4])),   # CH1 pigtail ekranu
         float(np.mean(residuals_db[4:8])),   # CH2 bonding
-        float(np.mean(residuals_db[8:12])),  # CH3 sonda H/E
+        float(np.mean(residuals_db[8:12])),  # CH3 pasywna sonda pola H
     ]
     ch1_hf = float(np.mean(residuals_db[2:4]))
     ch2_mid = float(np.mean(residuals_db[5:7]))
 
     if ch1_hf >= ch_means[1] + 1.5:
         return (
-            "CH1 (HFCT pigtail ekranu TC1) + CH3 (H/E)",
+            "CH1 (HFCT pigtail ekranu TC1) + CH3 (sonda pola H)",
             "Hipoteza L2: wzrost CM w 150-800 kHz na CH1 (bez pom. tłumienia we/wy) — inspekcja filtra CM / ekranu.",
         )
     if ch2_mid > ch1_hf:
         return (
-            "CH2 (taśma bondingu) + CH3 (H/E)",
+            "CH2 (taśma bondingu) + CH3 (sonda pola H)",
             "Hipoteza L2: wzrost w CH2/CH3 — podejrzenie korozji lub poluzowania połączenia wyrównawczego (bonding).",
         )
     return (

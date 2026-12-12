@@ -22,7 +22,7 @@
     "AWARIA_MONITORINGU"
   ],
   "anomaly_zone": {
-    "zone_label": "W1 (Człon A) / CH1 (TBCP2 TC1) + CH3 (autorska sonda H/E)",
+    "zone_label": "W1 (Człon A) / CH1 (TBCP2 TC1) + CH3 (pasywna sonda pola H)",
     "band_khz": "150–650 kHz (Nyquist OK @ 2 MS/s)",
     "delta_db": "+8.6 dB vs baza BIN_2",
     "mahalanobis_dm": 11.4,

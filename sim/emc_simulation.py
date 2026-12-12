@@ -102,7 +102,7 @@ def simulate_window_signals(
     degrad_level: float = 1.0,
 ) -> np.ndarray:
     """Generuje 4-kanałowe okno czasowe dla W1:
-    CH1 (HFCT-1 wyjście TC1), CH2 (HFCT-2 bonding), CH3 (Sonda H/E), CH4 (Odniesienie/APS).
+    CH1 (HFCT-1 wyjście TC1), CH2 (HFCT-2 bonding), CH3 (Pasywna sonda pola H), CH4 (Odniesienie/APS).
     """
     fs = CONFIG["fs_hz"]
     n = CONFIG["n_fft"]
@@ -158,7 +158,7 @@ def simulate_window_signals(
         ch2 += 0.05 * ext_sig
 
     elif mode == "sensor_fault":
-        # S07: awaria / nasycenie ADC na CH3 (sonda H/E)
+        # S07: awaria / nasycenie ADC na CH3 (pasywna sonda pola H)
         ch3 = 1.65 * ch3 + 0.96 * np.sin(2 * np.pi * 25_000.0 * t) + 0.35
 
     signals = np.vstack([ch1, ch2, ch3, ch4])

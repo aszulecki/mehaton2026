@@ -98,7 +98,7 @@ Pełny kod i wygenerowane wykresy 300 DPI znajdują się w folderze [`sim/`](../
 ![MOCKUP — Karta utrzymaniowa P1/P2](../sim/MOCKUP_Slajd7_Raport_P1P2.png)
 
 - Przykładowy payload JSON zgodny z PDF 03 (str. 6): [`maintenance_report.json`](../sim/maintenance_report.json)
-- Zawiera wszystkie wymagane pola: `vehicle_id`, `node_id` (`W1`), `timestamp_utc`, `sw_config_version`, `tcms_state`, jeden z **4 jawnych statusów**, `anomaly_zone` (`W1 (Człon A) / CH1 (HFCT pigtail TC1) + CH3 (H/E)`, pasmo `150–650 kHz` zgodne z Nyquistem @ `2 MS/s`), `data_quality` (zrzut zdarzenia `1,6 MB / 100 ms`), `trend` (CUSUM 14 dni), akcję na przegląd **P1/P2** oraz twardą klauzulę braku wycofania z ruchu.
+- Zawiera wszystkie wymagane pola: `vehicle_id`, `node_id` (`W1`), `timestamp_utc`, `sw_config_version`, `tcms_state`, jeden z **4 jawnych statusów**, `anomaly_zone` (`W1 (Człon A) / CH1 (HFCT pigtail TC1) + CH3 (pasywna sonda pola H)`, pasmo `150–650 kHz` zgodne z Nyquistem @ `2 MS/s`), `data_quality` (zrzut zdarzenia `1,6 MB / 100 ms`), `trend` (CUSUM 14 dni), akcję na przegląd **P1/P2** oraz twardą klauzulę braku wycofania z ruchu.
 
 ---
 

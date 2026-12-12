@@ -11,7 +11,7 @@ Ten folder zawiera **komplet gotowych grafik (300 DPI PNG + SVG)** wygenerowanyc
 ### 1. Slajd 3 — Architektura danych i Edge (`Syslogic RML A4NX`)
 - **Plik:** `FIG_Slajd3_Pipeline_Danych.png`
 - **Gdzie wkleić:** Sekcja dolna / prawa pod schematem CAD Adama (lub jako dedykowany blok toru danych).
-- **Co pokazuje:** Redukcję `57,6 GB/h/węzeł` (`4 × 2 MS/s × 16 bit`, `2× Tekbox TBCP2 + 2× autorska sonda H/E + TCMS-RO`) → `~14 MB/dzień/węzeł` (`>2000×`) oraz podział na 2 procesy na **Syslogic RML A4NX** (`Proces 1 CPU ~0,2 ms, .npz ~11 KB + SHA-256` oraz `Proces 2 GPU STFT` na zrzutach `1,6 MB`).
+- **Co pokazuje:** Redukcję `57,6 GB/h/węzeł` (`4 × 2 MS/s × 16 bit`, `2× Tekbox TBCP2 + 2× pasywna sonda pola H + TCMS-RO`) → `~14 MB/dzień/węzeł` (`>2000×`) oraz podział na 2 procesy na **Syslogic RML A4NX** (`Proces 1 CPU ~0,2 ms, .npz ~11 KB + SHA-256` oraz `Proces 2 GPU STFT` na zrzutach `1,6 MB`).
 
 ### 2. Slajd 4 — Algorytm L1, kontekst TCMS i 4 stany wyjściowe *(właściciel: Dawid, ~40 s)*
 - **Pliki:**
