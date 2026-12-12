@@ -28,13 +28,13 @@
 | Kryterium oceny | Gdzie znaleźć w repozytorium | Kluczowe pliki |
 | :--- | :--- | :--- |
 | **Poprawność fizyczna (15 pkt)** | Opis łańcucha źródeł, dróg sprzężenia CM/DM, pola bliskiego i kontrprzykład `y = a·s, z = b·s` | `docs/00_parametry_wspolne.md`, `docs/02_adrian_elektronika_emc.md`, `sim/FIG2_Slajd5_PSD_i_Kontrprzyklad.png` |
-| **Rozpoznanie technologii (15 pkt)** | Porównanie `T01–T05` i wybór fuzji `T06` (`TBCP2` + pasywna sonda `H` + `TCMS-RO`) | `docs/02_adrian_elektronika_emc.md`, `presentation/Railway_EMC_Fingerprint_szkielet.pptx` |
+| **Rozpoznanie technologii (15 pkt)** | Porównanie `T01–T05` i wybór fuzji `T06` (`TBCP2` + pasywna sonda `H` + `TCMS-RO`) | `docs/02_adrian_elektronika_emc.md`, `docs/00_parametry_wspolne.md` |
 | **Innowacyjność (10 pkt)** | Warunkowa baza `TCMS`, zamrożone wersjonowanie vs adaptacja, kanał odniesienia `CH4` | `sim/emc_simulation.py`, `sim/universal_emc_ml.py`, `sim/FIG0_Slajd4_Schemat_L1.png` |
-| **Architektura i CAD (15 pkt)** | Modele 3D/2D `Build123d` i `SolidWorks` pasywnej sondy `H`, kasety `TBCP2`, budżet `57,6 GB/h → ~14 MB/dzień` | `cad/h_probe_assembly.py`, `cad/Obudowa_TBCP2.SLDPRT`, `presentation/slajd_czujnik_H.html`, `sim/FIG_Slajd3_Pipeline_Danych.png` |
+| **Architektura i CAD (15 pkt)** | Modele 3D/2D `Build123d` i `SolidWorks` pasywnej sondy `H`, kasety `TBCP2`, budżet `57,6 GB/h → ~14 MB/dzień` | `cad/h_probe_assembly.py`, `cad/Obudowa_TBCP2.SLDPRT`, `sim/FIG_Slajd3_Pipeline_Danych.png` |
 | **Wykonalność i L1–L3 (15 pkt)** | Scenariusze `S01–S10`, luki pokrycia, granice `L1/L2/L3`, testy automatyczne `8/8` | `docs/03_dawid_soft_scenariusze.md`, `sim/test_emc_pipeline.py`, `sim/jetson_l2_stft_worker.py` |
 | **Walidacja i ryzyko (15 pkt)** | 4-etapowa ścieżka dowodowa (`model → lab → pojazd → flota`), metryki i stany awarii | `docs/02_adrian_elektronika_emc.md`, `docs/00_parametry_wspolne.md` |
 | **Ekonomia i użyteczność (10 pkt)** | Model `COTS` vs seryjny `OEM` dla `N = 20 EZT`, analiza wrażliwości, karta zlecenia `P1/P2` | `docs/01_adam_mechanika_ekonomia.md`, `sim/MOCKUP_Slajd7_Raport_P1P2.png`, `sim/maintenance_report.json` |
-| **Prezentacja (5 pkt)** | Szkielet 8 slajdów (`5 min`), podgląd slajdu sondy `H`, paczka grafik 300 DPI | `presentation/`, `sim/do_prezentacji_dawid/` |
+| **Prezentacja (5 pkt)** | Finalna prezentacja przekazana oddzielnie w pakiecie konkursowym; ilustracje 300 DPI w `sim/` | `sim/FIG0_Slajd4_Schemat_L1.png`, `sim/FIG1_Slajd4_L1_W1.png`, `sim/FIG2_Slajd5_PSD_i_Kontrprzyklad.png` |
 
 ---
 
@@ -59,6 +59,6 @@ python -m unittest discover -s . -p "test_*.py" -v
 
 | Osoba | Obszar główny | Katalogi / pliki |
 | :--- | :--- | :--- |
-| **Adam** | Projekt CAD pasywnej sondy `H` (`Build123d`), obudowa `TBCP2`, montaż `EN 50155`, ekonomia `OEM`, skład prezentacji | `cad/`, `docs/01_adam_mechanika_ekonomia.md`, `presentation/` |
+| **Adam** | Projekt CAD pasywnej sondy `H` (`Build123d`), obudowa `TBCP2`, montaż `EN 50155`, ekonomia `OEM`, skład prezentacji | `cad/`, `docs/01_adam_mechanika_ekonomia.md` |
 | **Adrian** | Fizyka EMC, porównanie technologii `T01–T06`, tor pomiarowy, walidacja 4-etapowa i ryzyka | `docs/02_adrian_elektronika_emc.md` |
 | **Dawid** | Pipeline DSP/ML, logika `L1–L3`, integracja `TCMS-RO`, runtime `Syslogic RML A4NX` (`.npz` + `SHA-256`), `STFT`, testy `unittest` i ilustracje | `sim/`, `docs/03_dawid_soft_scenariusze.md` |
