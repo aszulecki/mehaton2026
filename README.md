@@ -1,62 +1,64 @@
 # Railway EMC Fingerprint — Mehaton AGH (EC Engineering)
 
-Projekt koncepcyjny i analiza wykonalności wyłącznie pokładowego systemu ciągłego monitorowania emisji elektromagnetycznej pojazdu szynowego podczas normalnej eksploatacji.
+**Projekt koncepcyjny i analiza wykonalności pokładowego systemu ciągłego monitorowania emisji elektromagnetycznej (EMC) pojazdów szynowych podczas normalnej eksploatacji.**
 
-> **Ważne zasady:**
-> - Wszystkie parametry robocze muszą być spójne z `docs/00_parametry_wspolne.md` (Single Source of Truth).
-> - Dane syntetyczne służą wyłącznie ilustracji zasady działania — każda symulacja i wykres muszą być jawnie oznaczone jako **DANE SYNTETYCZNE**.
-> - Brak wykrytej anomalii nie dowodzi zgodności EMC z normami (np. EN 50121).
-> - Bez rzeczywistych danych operatora nie deklarujemy twardego ROI — wykonujemy analizę wrażliwości.
-
----
-
-## Zespół i podział ról
-
-| Osoba | Obszar główny | Plik roboczy | Slajdy (współodpowiedzialność) |
-| :--- | :--- | :--- | :--- |
-| **Adam** | CAD / mechanika, montaż EN 50155, integracja fizyczna, ekonomia (CAPEX/OPEX), szata prezentacji | `docs/01_adam_mechanika_ekonomia.md`, `cad/` | Slajd 3 (rys. pojazdu), Slajd 7 (ekonomia), skład 1–8 |
-| **Adrian** | Elektronika, fizyka EMC, porównanie technologii (T01–T06), tor pomiarowy, walidacja i ryzyko | `docs/02_adrian_elektronika_emc.md` | Slajd 1, Slajd 2, Slajd 3 (tor analogowy), Slajd 6 |
-| **Dawid** | Soft, integracja TCMS, algorytm L1 (EWMA/CUSUM), symulacja syntetyczna, scenariusze S01–S10, raport utrzymania | `docs/03_dawid_soft_scenariusze.md`, `sim/` | Slajd 4, Slajd 5, Slajd 7 (alert utrzymaniowy), Slajd 8 |
+> **Zasady metodologiczne i granice wnioskowania (obowiązkowe):**
+> - **Brak wykrytej anomalii nie dowodzi zgodności EMC z normami** (np. `EN 50121` / `CISPR 16` — pomiar pola bliskiego w odległości `50 mm` ≠ badanie homologacyjne w polu dalekim `10 m`).
+> - Wszystkie wykresy i wyniki liczbowe w `sim/` są jawnie oznaczone jako **DANE SYNTETYCZNE** (ilustracja zasady działania, nie dowód skuteczności w eksploatacji).
+> - System nie wycofuje pojazdu z ruchu — generuje zlecenia inspekcji na najbliższy przegląd planowy **P1/P2**.
+> - W części ekonomicznej zamiast deklarowanego ROI stosujemy **3-wariantową analizę wrażliwości** (Konserwatywny / Bazowy / Optymistyczny).
 
 ---
 
-## Struktura repozytorium
+## Przegląd architektury (Single Source of Truth: `docs/00_parametry_wspolne.md`)
 
-- `Hackathon_EMC_01_Studenci.pdf` — oficjalna instrukcja zadania (nie modyfikować)
-- `Hackathon_EMC_03_Materialy_referencyjne.pdf` — katalog technologii i wskazówki referencyjne (nie modyfikować)
-- `docs/00_parametry_wspolne.md` — **wspólne założenia bazowe (Single Source of Truth)**
-- `docs/01_adam_mechanika_ekonomia.md` — szablon prac Adama
-- `docs/02_adrian_elektronika_emc.md` — szablon prac Adriana
-- `docs/03_dawid_soft_scenariusze.md` — szablon prac Dawida
-- `cad/` — szkice, modele CAD i schematy rozmieszczenia czujników na pojeździe
-- `sim/` — skrypty Pythona generujące dane syntetyczne i wykresy ilustracyjne
-- `presentation/00_plan_8_slajdow.md` — szczegółowy plan prezentacji (maks. 8 slajdów / 5 minut)
+- **Pomiar (4 kanały na węzeł `W1`/`W2`):**
+  - `CH1–CH2`: **2× Tekbox TBCP2** (dzielone przekładniki prądowe CM `Ø32 mm` w kasecie IP67 z tuleją dielektryczną PEEK — brak zwartego zwoju) na ekranie wiązki `TC1` i taśmie bondingu.
+  - `CH3–CH4`: **2× autorska pasywna sonda pola magnetycznego H (`10 kHz – 30 MHz`)** — jednozwojowa pętla ekranowana ze szczeliną `1,0 mm` (odrzuca pole `E`, zero elektroniki/baterii w głowicy, trzpień `PEEK Ø32 H7` z *D-flat* `poka-yoke`, stały dystans `d = 50,0 ± 0,15 mm` dla `CH3` oraz odniesienie tła `CH4` w APS `≥ 2,5 m`).
+- **Kontekst pojazdu:** pasywny **TCMS-RO** (fizycznie odcięty `TX`, zero ingerencji w sieć sterowania pojazdu).
+- **Komputer pokładowy Edge:** **Syslogic RML A4NX** (`NVIDIA Jetson Orin NX`, bezwentylatorowy, `EN 50155`, `EN 50121-3-2`, `IEC 61373`, `EN 45545-2 HL3`, zasilanie `16,8–137,5 V DC` — wspólny dla EZT, Tramwaju i Metra).
+- **Redukcja danych i 2 procesy Edge:** `4 × 2 MS/s × 16 bit = 57,6 GB/h/węzeł` → wektory cech `10 Hz` (`~14 MB/dzień/węzeł`) + wyzwalane zrzuty `1,6 MB / 100 ms`:
+  - **Proces 1 (CPU Watchdog, `~0,2 ms/okno`):** deterministyczny runtime `NumPy float32` z weryfikacją integralności `SHA-256` (bramki `S05/S06/S07/S09` + zamrożona baza `TCMS` + `Mahalanobis` + `CUSUM`).
+  - **Proces 2 (GPU Async Worker):** analiza `STFT + kurtoza + crest factor` na zrzutach zdarzeń `1,6 MB`.
 
 ---
 
-## Harmonogram i checkpointy (deadline: 18:00)
+## Nawigacja dla Komisji (Kryteria oceny 100 pkt → lokalizacja w repozytorium)
 
-| Godzina | Etap | Cel |
+| Kryterium oceny | Gdzie znaleźć w repozytorium | Kluczowe pliki |
 | :--- | :--- | :--- |
-| **09:00–09:30** | Start i zamrożenie koncepcji | Potwierdzenie architektury T06 (HFCT + sondy E/H + TCMS) i pojazdu bazowego |
-| **09:30–11:30** | Sprint 1: Rozpoznanie i Architektura | Szkice fizyki, technologii, rozmieszczenia mechanicznego i pipeline'u danych |
-| **11:30** | **CHECKPOINT 1 (15 min)** | Synchronizacja parametrów w `docs/00_parametry_wspolne.md` (liczba kanałów, pasma, strefy, TCMS) |
-| **11:45–14:00** | Sprint 2: Wykonalność i Symulacja | Scenariusze S01–S10, wykresy syntetyczne, grafika CAD pojazdu, model CAPEX/OPEX |
-| **14:00** | **CHECKPOINT 2 (15 min)** | Przegląd wykresów, ryzyk i kompletności względem 100 pkt kryteriów |
-| **14:15–16:00** | Sprint 3: Walidacja, Ekonomia i Slajdy | Domknięcie walidacji, raportu utrzymania, road-mapy L1→L3 i wrzutka na 8 slajdów |
-| **16:00** | **CHECKPOINT 3 (15 min)** | Zamrożenie merytoryki — weryfikacja limitu 8 slajdów i oznaczeń danych syntetycznych |
-| **16:15–17:20** | Szlifowanie prezentacji | Czytelność, spójność liczb, bibliografia i źródła normatywne |
-| **17:20–17:55** | Próby generalne + Q&A | 2–3 próby ze stoperem (dokładnie 5:00 min) + odpowiedzi na trudne pytania komisji |
+| **Poprawność fizyczna (15 pkt)** | Opis łańcucha źródeł, dróg sprzężenia CM/DM, pola bliskiego i kontrprzykład `y = a·s, z = b·s` | `docs/00_parametry_wspolne.md`, `docs/02_adrian_elektronika_emc.md`, `sim/FIG2_Slajd5_PSD_i_Kontrprzyklad.png` |
+| **Rozpoznanie technologii (15 pkt)** | Porównanie `T01–T05` i wybór fuzji `T06` (`TBCP2` + pasywna sonda `H` + `TCMS-RO`) | `docs/02_adrian_elektronika_emc.md`, `presentation/Railway_EMC_Fingerprint_szkielet.pptx` |
+| **Innowacyjność (10 pkt)** | Warunkowa baza `TCMS`, zamrożone wersjonowanie vs adaptacja, kanał odniesienia `CH4` | `sim/emc_simulation.py`, `sim/universal_emc_ml.py`, `sim/FIG0_Slajd4_Schemat_L1.png` |
+| **Architektura i CAD (15 pkt)** | Modele 3D/2D `Build123d` i `SolidWorks` pasywnej sondy `H`, kasety `TBCP2`, budżet `57,6 GB/h → ~14 MB/dzień` | `cad/h_probe_assembly.py`, `cad/Obudowa_TBCP2.SLDPRT`, `presentation/slajd_czujnik_H.html`, `sim/FIG_Slajd3_Pipeline_Danych.png` |
+| **Wykonalność i L1–L3 (15 pkt)** | Scenariusze `S01–S10`, luki pokrycia, granice `L1/L2/L3`, testy automatyczne `8/8` | `docs/03_dawid_soft_scenariusze.md`, `sim/test_emc_pipeline.py`, `sim/jetson_l2_stft_worker.py` |
+| **Walidacja i ryzyko (15 pkt)** | 4-etapowa ścieżka dowodowa (`model → lab → pojazd → flota`), metryki i stany awarii | `docs/02_adrian_elektronika_emc.md`, `docs/00_parametry_wspolne.md` |
+| **Ekonomia i użyteczność (10 pkt)** | Model `COTS` vs seryjny `OEM` dla `N = 20 EZT`, analiza wrażliwości, karta zlecenia `P1/P2` | `docs/01_adam_mechanika_ekonomia.md`, `sim/MOCKUP_Slajd7_Raport_P1P2.png`, `sim/maintenance_report.json` |
+| **Prezentacja (5 pkt)** | Szkielet 8 slajdów (`5 min`), podgląd slajdu sondy `H`, paczka grafik 300 DPI | `presentation/`, `sim/do_prezentacji_dawid/` |
 
 ---
 
-## Kryteria oceny komisji (100 pkt)
+## Odtworzenie symulacji, wykresów i testów (`sim/`)
 
-- [ ] **Poprawność fizyczna (15 pkt)** — źródła, drogi propagacji CM/DM i promieniowane, ograniczenia pola bliskiego
-- [ ] **Rozpoznanie technologii (15 pkt)** — porównanie min. 3 metod (u nas T01–T05 + T06) + uzasadnienie wyboru
-- [ ] **Innowacyjność (10 pkt)** — warunkowa baza TCMS + zamrożone wersjonowanie vs adaptacja, kanał odniesienia
-- [ ] **Architektura (15 pkt)** — czujniki, punkty, pasma, akwizycja, synchronizacja, budżet danych, integracja z pojazdem
-- [ ] **Wykonalność (15 pkt)** — analiza scenariuszy, przypadki nierozróżnialne/niewykrywalne, uczciwa ocena L1/L2/L3
-- [ ] **Walidacja i ryzyko (15 pkt)** — 4 etapy walidacji (model → lab → pojazd → flota), miary skuteczności, granice wnioskowania
-- [ ] **Ekonomia i użyteczność (10 pkt)** — CAPEX/OPEX, analiza wrażliwości bez zmyślonego ROI, użyteczne alerty utrzymaniowe
-- [ ] **Prezentacja (5 pkt)** — maks. 8 slajdów, 5 minut, źródła, oznaczenie danych syntetycznych
+Wymagania: Python 3.10+ (`pip install -r requirements.txt`).
+
+```bash
+cd sim
+python emc_simulation.py
+python render_l1_flowchart.py
+python render_mockup.py
+python render_slide_visuals.py
+python universal_emc_ml.py
+python jetson_l2_stft_worker.py
+python -m unittest discover -s . -p "test_*.py" -v
+```
+
+---
+
+## Zespół i podział odpowiedzialności
+
+| Osoba | Obszar główny | Katalogi / pliki |
+| :--- | :--- | :--- |
+| **Adam** | Projekt CAD pasywnej sondy `H` (`Build123d`), obudowa `TBCP2`, montaż `EN 50155`, ekonomia `OEM`, skład prezentacji | `cad/`, `docs/01_adam_mechanika_ekonomia.md`, `presentation/` |
+| **Adrian** | Fizyka EMC, porównanie technologii `T01–T06`, tor pomiarowy, walidacja 4-etapowa i ryzyka | `docs/02_adrian_elektronika_emc.md` |
+| **Dawid** | Pipeline DSP/ML, logika `L1–L3`, integracja `TCMS-RO`, runtime `Syslogic RML A4NX` (`.npz` + `SHA-256`), `STFT`, testy `unittest` i ilustracje | `sim/`, `docs/03_dawid_soft_scenariusze.md` |
