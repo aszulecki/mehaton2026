@@ -3,7 +3,7 @@
   "display_name": "Tramwaj niskopodłogowy (1 węzeł)",
   "baseline_version": "v1.1-TRAM-FROZEN",
   "calibrated_tcms_sw": "TRAM-SW-2.4.0",
-  "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+  "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, EN 45545-2 HL3, 16.8-137.5 V DC / opcjonalnie CPU ARM w serii)",
   "node_frontend": "W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
   "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
   "weights_file": "tramwaj_l1_weights.npz",

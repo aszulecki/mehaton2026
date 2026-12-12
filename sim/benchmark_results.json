@@ -17,7 +17,7 @@
       "urban_rf_floor": 0.011,
       "tunnel_prob": 0.1,
       "hardware_target": {
-        "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+        "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, EN 45545-2 HL3, 16.8-137.5 V DC / opcjonalnie CPU ARM w serii)",
         "node_frontend": "W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
         "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB"
       },
@@ -25,28 +25,28 @@
       "event_dump_mb": 1.6
     },
     "edge_deployment": {
-      "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+      "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, EN 45545-2 HL3, 16.8-137.5 V DC / opcjonalnie CPU ARM w serii)",
       "node_frontend": "W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
       "weights_file": "tramwaj_l1_weights.npz",
       "weights_sha256": "6430f0b5677685f26736a01d8de0cd59c65c92d967c38ab80b1bfd81b5b5a752",
       "weights_size_kb": 8.7,
-      "standalone_infer_ms": 0.2,
+      "standalone_infer_ms": 0.176,
       "max_diff_vs_sklearn_db": 3e-06,
       "sha256_verified": true
     },
     "edge_metrics": {
       "KMeans + Mahalanobis + CUSUM (Baza)": {
-        "infer_ms": 0.277,
+        "infer_ms": 0.257,
         "size_kb": 11.3,
         "val_ch1_hf_rmse_db": 2.45
       },
       "Isolation Forest (ML punktowy)": {
-        "infer_ms": 5.589,
+        "infer_ms": 5.596,
         "size_kb": 1486.3,
         "val_ch1_hf_rmse_db": NaN
       },
       "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
-        "infer_ms": 0.582,
+        "infer_ms": 0.605,
         "size_kb": 26.7,
         "val_ch1_hf_rmse_db": 0.22
       }
@@ -462,12 +462,12 @@
         "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)"
       },
       "edge_deployment": {
-        "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+        "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, EN 45545-2 HL3, 16.8-137.5 V DC / opcjonalnie CPU ARM w serii)",
         "node_frontend": "W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
         "weights_file": "tramwaj_l1_weights.npz",
         "weights_sha256": "6430f0b5677685f26736a01d8de0cd59c65c92d967c38ab80b1bfd81b5b5a752",
         "weights_size_kb": 8.7,
-        "standalone_infer_ms": 0.2,
+        "standalone_infer_ms": 0.176,
         "max_diff_vs_sklearn_db": 3e-06,
         "sha256_verified": true
       },
@@ -531,7 +531,7 @@
       "urban_rf_floor": 0.008,
       "tunnel_prob": 0.85,
       "hardware_target": {
-        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
         "node_frontend": "W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
         "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB"
       },
@@ -539,28 +539,28 @@
       "event_dump_mb": 1.6
     },
     "edge_deployment": {
-      "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+      "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
       "node_frontend": "W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
       "weights_file": "metro_l1_weights.npz",
       "weights_sha256": "9c15e2e719a4adb67414a7f27883ae431d3178664f3b9d66154065829b019ed8",
       "weights_size_kb": 10.98,
-      "standalone_infer_ms": 0.185,
+      "standalone_infer_ms": 0.194,
       "max_diff_vs_sklearn_db": 3e-06,
       "sha256_verified": true
     },
     "edge_metrics": {
       "KMeans + Mahalanobis + CUSUM (Baza)": {
-        "infer_ms": 0.27,
-        "size_kb": 11.3,
+        "infer_ms": 0.256,
+        "size_kb": 11.4,
         "val_ch1_hf_rmse_db": 1.28
       },
       "Isolation Forest (ML punktowy)": {
-        "infer_ms": 5.725,
+        "infer_ms": 5.811,
         "size_kb": 1519.3,
         "val_ch1_hf_rmse_db": NaN
       },
       "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
-        "infer_ms": 0.65,
+        "infer_ms": 0.681,
         "size_kb": 34.9,
         "val_ch1_hf_rmse_db": 0.15
       }
@@ -976,12 +976,12 @@
         "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)"
       },
       "edge_deployment": {
-        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
         "node_frontend": "W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
         "weights_file": "metro_l1_weights.npz",
         "weights_sha256": "9c15e2e719a4adb67414a7f27883ae431d3178664f3b9d66154065829b019ed8",
         "weights_size_kb": 10.98,
-        "standalone_infer_ms": 0.185,
+        "standalone_infer_ms": 0.194,
         "max_diff_vs_sklearn_db": 3e-06,
         "sha256_verified": true
       },
@@ -1045,7 +1045,7 @@
       "urban_rf_floor": 0.006,
       "tunnel_prob": 0.18,
       "hardware_target": {
-        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
         "node_frontend": "W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
         "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB"
       },
@@ -1053,28 +1053,28 @@
       "event_dump_mb": 1.6
     },
     "edge_deployment": {
-      "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+      "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
       "node_frontend": "W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
       "weights_file": "ezt_3czl_l1_weights.npz",
       "weights_sha256": "b181c1fbfa6c8d3825715dfacb129092223bf343f63bfe5736196a12c7c69c26",
       "weights_size_kb": 10.98,
-      "standalone_infer_ms": 0.193,
+      "standalone_infer_ms": 0.2,
       "max_diff_vs_sklearn_db": 3e-06,
       "sha256_verified": true
     },
     "edge_metrics": {
       "KMeans + Mahalanobis + CUSUM (Baza)": {
-        "infer_ms": 0.287,
-        "size_kb": 11.3,
+        "infer_ms": 0.28,
+        "size_kb": 11.4,
         "val_ch1_hf_rmse_db": 1.34
       },
       "Isolation Forest (ML punktowy)": {
-        "infer_ms": 5.594,
+        "infer_ms": 6.07,
         "size_kb": 1521.2,
         "val_ch1_hf_rmse_db": NaN
       },
       "MLP (TCMS->EMC) + CUSUM (Hybryda)": {
-        "infer_ms": 0.716,
+        "infer_ms": 0.65,
         "size_kb": 34.9,
         "val_ch1_hf_rmse_db": 0.19
       }
@@ -1490,12 +1490,12 @@
         "model": "MLP(TCMS->EMC) + Frozen CUSUM (Standalone NumPy)"
       },
       "edge_deployment": {
-        "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+        "edge_platform": "Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
         "node_frontend": "W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
         "weights_file": "ezt_3czl_l1_weights.npz",
         "weights_sha256": "b181c1fbfa6c8d3825715dfacb129092223bf343f63bfe5736196a12c7c69c26",
         "weights_size_kb": 10.98,
-        "standalone_infer_ms": 0.193,
+        "standalone_infer_ms": 0.2,
         "max_diff_vs_sklearn_db": 3e-06,
         "sha256_verified": true
       },

@@ -117,7 +117,7 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         urban_rf_floor=0.011,
         tunnel_prob=0.10,
         hardware_target=EdgeHardwareTarget(
-            edge_platform="EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
+            edge_platform="Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, EN 45545-2 HL3, 16.8-137.5 V DC / opcjonalnie CPU ARM w serii)",
             node_frontend="W1 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
             deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
@@ -139,7 +139,7 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         urban_rf_floor=0.008,
         tunnel_prob=0.85,
         hardware_target=EdgeHardwareTarget(
-            edge_platform="EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+            edge_platform="Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
             node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
             deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
@@ -161,7 +161,7 @@ VEHICLE_PROFILES: dict[str, VehicleProfile] = {
         urban_rf_floor=0.006,
         tunnel_prob=0.18,
         hardware_target=EdgeHardwareTarget(
-            edge_platform="EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
+            edge_platform="Syslogic RML A4NX (NVIDIA Jetson Orin NX, EN 50155, EN 50121-3-2, IEC 61373, EN 45545-2 HL3, 16.8-137.5 V DC, M12, fanless, Szafa NN)",
             node_frontend="W1/W2 IP67 FPGA/SoC (CH1–CH2 Tekbox TBCP2 + CH3–CH4 autorskie sondy H/E @ 2 MS/s)",
             deployment_note="Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
         ),
