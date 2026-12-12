@@ -1,17 +1,18 @@
 {
   "vehicle_profile": "metro",
   "display_name": "Metro tunelowe (2 węzły, trzecia szyna)",
-  "baseline_version": "v2.0-METRO-FROZEN",
+  "sensor_config": "2xHFCT (CH1 CM + CH2 ekran/bonding, bez sond E/H)",
+  "baseline_version": "v2.1-METRO-2CH",
   "calibrated_tcms_sw": "METRO-SW-3.1.2",
   "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin Industrial, chłodzenie pasywne, Szafa NN, EN 50121-3-2)",
-  "node_frontend": "W1/W2 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
-  "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
+  "node_frontend": "W1/W2 (2× HFCT: CH1 wiązka CM + CH2 ekran/bonding @ 2 MS/s, PTP 100 ms)",
+  "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU STFT na zrzutach 0.8 MB/węzeł",
   "weights_file": "metro_l1_weights.npz",
-  "weights_sha256": "9c15e2e719a4adb67414a7f27883ae431d3178664f3b9d66154065829b019ed8",
-  "weights_size_kb": 10.98,
+  "weights_sha256": "407ea94e68355dcfd36f21a45031f722513217a9c7335b127b028f7c33b79c7a",
+  "weights_size_kb": 8.5,
   "dtype": "float32",
   "process_architecture": {
     "process_1_realtime_l1": "CPU watchdog (deterministyczny, zero sklearn)",
-    "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 1.6 MB, Etap II)"
+    "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 0.8 MB/węzeł)"
   }
 }

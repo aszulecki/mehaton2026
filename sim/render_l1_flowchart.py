@@ -74,9 +74,9 @@ def main() -> None:
 
     # 1. Wejście: cechy z węzła + kontekst TCMS
     draw_box(ax, MX0, 7.55, MX1, 8.42,
-             "1. Cechy z węzła W1/W2 (FPGA/SoC)",
-             "CH1–CH4 @ 2 MS/s → okno Hanna N = 2048 → PSD\n"
-             "4 podpasma 10–800 kHz → wektor cech 10 Hz",
+             "1. Cechy z węzłów W1/W2 (2× HFCT)",
+             "CH1 (wiązka CM) + CH2 (ekran/bonding) @ 2 MS/s\n"
+             "Hanna → PSD 10–800 kHz + relacja CH1/CH2 (10 Hz)",
              face="#EFF6FF", edge="#1D4ED8")
     draw_box(ax, SX0, 7.55, SX1, 8.42,
              "TCMS-RO",
@@ -95,7 +95,7 @@ def main() -> None:
          "AWARIA MONITORINGU", "dane niewiarygodne →\nserwis czujnika",
          "#F1F5F9", "#64748B"),
         (4.74, 5.36, "4. Bramka otoczenia (S05 / S06)",
-         "Dominacja CH4 lub wspólny skok W1+W2 (PTP 100 ms)?",
+         "Wspólny skok W1+W2 (PTP 100 ms) lub niespójna rel. CH1/CH2?",
          "WYNIK NIEJEDNOZNACZNY", "obce źródło / tunel →\nflaga niepewności",
          "#FEF9C3", "#EAB308"),
     ]
@@ -137,7 +137,7 @@ def main() -> None:
              "BRAK WYKRYTEJ\nANOMALII", "status OK\n(≠ zgodność z EN 50121)",
              face="#DCFCE7", edge="#16A34A", tsize=7.4, bsize=6.6, tcolor="#14532D")
     draw_box(ax, RX0, 1.28, MX1, 2.16,
-             "PODEJRZENIE\nANOMALII", "strefa, pasmo, trend\n→ zrzut 1,6 MB z RAM",
+             "PODEJRZENIE\nANOMALII", "strefa, pasmo, trend\n→ zrzut 0,8 MB/węzeł",
              face="#FEE2E2", edge="#DC2626", tsize=7.4, bsize=6.6, tcolor="#7F1D1D")
     gcx, rcx = (MX0 + GX1) / 2, (RX0 + MX1) / 2
     arrow(ax, (gcx, 2.48), (gcx, 2.16), "NIE")

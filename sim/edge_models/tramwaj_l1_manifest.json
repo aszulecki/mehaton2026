@@ -1,17 +1,18 @@
 {
   "vehicle_profile": "tramwaj",
   "display_name": "Tramwaj niskopodłogowy (1 węzeł)",
-  "baseline_version": "v1.1-TRAM-FROZEN",
+  "sensor_config": "2xHFCT (CH1 CM + CH2 ekran/bonding, bez sond E/H)",
+  "baseline_version": "v1.2-TRAM-2CH",
   "calibrated_tcms_sw": "TRAM-SW-2.4.0",
-  "edge_platform": "EMC-Edge EN 50155 (Jetson Orin Industrial w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii, Szafa NN)",
-  "node_frontend": "W1 IP67 FPGA/SoC (2 MS/s -> cechy 10 Hz + bufor 1.6 MB)",
-  "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU Etapu II na zrzutach 1.6 MB",
+  "edge_platform": "EMC-Edge EN 50155 (NVIDIA Jetson Orin w pilotażu / opcjonalnie tańszy CPU ARM bez GPU w serii)",
+  "node_frontend": "W1 (2× HFCT: CH1 wiązka CM + CH2 ekran/bonding @ 2 MS/s)",
+  "deployment_note": "Pilotaż: rdzeń L1 na CPU (watchdog) + opcjonalny worker GPU STFT na zrzutach 0.8 MB",
   "weights_file": "tramwaj_l1_weights.npz",
-  "weights_sha256": "6430f0b5677685f26736a01d8de0cd59c65c92d967c38ab80b1bfd81b5b5a752",
-  "weights_size_kb": 8.7,
+  "weights_sha256": "61caa525e87e57c3252920057a998da08570446d1b58145bd8ca611ae76109b4",
+  "weights_size_kb": 6.22,
   "dtype": "float32",
   "process_architecture": {
     "process_1_realtime_l1": "CPU watchdog (deterministyczny, zero sklearn)",
-    "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 1.6 MB, Etap II)"
+    "process_2_async_l2": "Opcjonalny worker GPU Jetson (wyzwalany tylko na zrzutach 0.8 MB/węzeł)"
   }
 }
