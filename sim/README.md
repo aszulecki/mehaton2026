@@ -17,6 +17,10 @@ Ten folder zawiera skrypty Pythona (`numpy`, `scipy`, `matplotlib`) generujące 
 - `emc_simulation.py` — pipeline DSP Edge (okno Hanna $N=2048$ @ `2 MS/s`, `rFFT/PSD`, podpasma `10–800 kHz`), warunkowa baza `v1.3-FROZEN`, Mahalanobis + bramkowany `EWMA/CUSUM`, sanity checks oraz widmo PSD z lukami `S10` i kontrprzykładem `y = a·s, z = b·s`.
 - `render_l1_flowchart.py` — generator pionowego schematu blokowego algorytmu L1 na **Slajd 4 (~35% po lewej)**: `FIG0_Slajd4_Schemat_L1.png` (300 DPI) oraz `FIG0_Slajd4_Schemat_L1.svg`.
 - `render_mockup.py` — generator pionowej karty utrzymaniowej na Slajd 7 oraz przykładowego JSON-a.
+- `render_slide_visuals.py` — generator 3 dedykowanych ilustracji slajdowych (300 DPI):
+  - `FIG_Slajd3_Pipeline_Danych.png` (**Slajd 3** — redukcja pasma `57,6 GB/h → ~14 MB/dzień` + 2-procesowy runtime na **Syslogic RML A4NX**).
+  - `FIG_Slajd5_S01_S10_i_L1L3.png` (**Slajd 5 ~58% po lewej** — macierz wykonalności `S01–S10` + granice `L1–L3`).
+  - `FIG_Slajd8_Uniwersalnosc_Syslogic.png` (**Slajd 8 / Q&A** — `85%` wspólny rdzeń + `15%` Vehicle Kit dla EZT, Tramwaju i Metra).
 - `FIG1_Slajd4_L1_W1.png` — wykres czasowy dla węzła `W1` na **Slajd 4 (~65% po prawej)**.
 - `FIG2_Slajd5_PSD_i_Kontrprzyklad.png` — widmo PSD (`S10`) + kontrprzykład identyfikowalności na **Slajd 5 (~40% po prawej)**.
 - `MOCKUP_Slajd7_Raport_P1P2.png` — pionowa karta utrzymaniowa `P1/P2` na **Slajd 7 (~48% po lewej)**.
@@ -34,6 +38,7 @@ Ten folder zawiera skrypty Pythona (`numpy`, `scipy`, `matplotlib`) generujące 
 ```bash
 python emc_simulation.py
 python render_mockup.py
+python render_slide_visuals.py
 python universal_emc_ml.py
 python jetson_l2_stft_worker.py
 python -m unittest discover -s . -p "test_*.py" -v
