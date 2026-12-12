@@ -15,6 +15,7 @@ Ten folder zawiera skrypty Pythona (`numpy`, `scipy`, `matplotlib`) generujące 
 
 ## Pliki w folderze `sim/`
 - `emc_simulation.py` — pipeline DSP Edge (okno Hanna $N=2048$ @ `2 MS/s`, `rFFT/PSD`, podpasma `10–800 kHz`), warunkowa baza `v1.3-FROZEN`, Mahalanobis + bramkowany `EWMA/CUSUM`, sanity checks oraz widmo PSD z lukami `S10` i kontrprzykładem `y = a·s, z = b·s`.
+- `render_l1_flowchart.py` — generator pionowego schematu blokowego algorytmu L1 na **Slajd 4 (~35% po lewej)**: `FIG0_Slajd4_Schemat_L1.png` (300 DPI) oraz `FIG0_Slajd4_Schemat_L1.svg`.
 - `render_mockup.py` — generator pionowej karty utrzymaniowej na Slajd 7 oraz przykładowego JSON-a.
 - `FIG1_Slajd4_L1_W1.png` — wykres czasowy dla węzła `W1` na **Slajd 4 (~65% po prawej)**.
 - `FIG2_Slajd5_PSD_i_Kontrprzyklad.png` — widmo PSD (`S10`) + kontrprzykład identyfikowalności na **Slajd 5 (~40% po prawej)**.
